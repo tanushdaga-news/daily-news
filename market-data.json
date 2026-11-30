@@ -1,40 +1,40 @@
 {
-  "updatedAt": "28 Nov 2026, 12:59 AM IST",
-  "marketDate": "2026-11-26",
+  "updatedAt": "01 Dec 2026, 04:56 AM IST",
+  "marketDate": "2026-11-27",
   "source": "Yahoo Finance daily candles; may be delayed and is not an exchange-authorised live feed",
   "items": [
     {
-      "n": "84,328.59",
-      "l": "Sensex · close 26 Nov 2026",
-      "d": "+0.46%",
-      "dir": "up",
+      "n": "83,339.26",
+      "l": "Sensex · close 27 Nov 2026",
+      "d": "-1.17%",
+      "dir": "down",
       "u": "https://www.google.com/search?q=Sensex%20latest%20close"
     },
     {
-      "n": "25,884.50",
-      "l": "Nifty 50 · close 26 Nov 2026",
-      "d": "+0.25%",
-      "dir": "up",
+      "n": "25,607.20",
+      "l": "Nifty 50 · close 27 Nov 2026",
+      "d": "-1.07%",
+      "dir": "down",
       "u": "https://www.google.com/search?q=Nifty%2050%20latest%20close"
     },
     {
-      "n": "63,535.30",
-      "l": "Bank Nifty · close 26 Nov 2026",
-      "d": "-0.26%",
+      "n": "63,040.90",
+      "l": "Bank Nifty · close 27 Nov 2026",
+      "d": "-0.78%",
       "dir": "down",
       "u": "https://www.google.com/search?q=Bank%20Nifty%20latest%20close"
     },
     {
-      "n": "33,386.95",
-      "l": "Nifty IT · close 26 Nov 2026",
-      "d": "+3.66%",
-      "dir": "up",
+      "n": "32,758.10",
+      "l": "Nifty IT · close 27 Nov 2026",
+      "d": "-1.88%",
+      "dir": "down",
       "u": "https://www.google.com/search?q=Nifty%20IT%20latest%20close"
     },
     {
-      "n": "16.84",
-      "l": "India VIX · close 26 Nov 2026",
-      "d": "-4.70%",
+      "n": "16.55",
+      "l": "India VIX · close 27 Nov 2026",
+      "d": "-1.72%",
       "dir": "down",
       "u": "https://www.google.com/search?q=India%20VIX%20latest%20close"
     }
