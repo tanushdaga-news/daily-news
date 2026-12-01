@@ -53,7 +53,7 @@ button,input{font:inherit}button{cursor:pointer}a{color:inherit}img{max-width:10
     <div class="section-title"><div><p class="kicker">YOUR NEWS ROUTINE</p><h2>My 5IVE.</h2></div><p>Personal reading space</p></div>
     <section class="challenge"><div><p class="kicker" style="color:#d9e5d8;margin-bottom:4px">THE 15-NEWS CHALLENGE</p><h3>Read 15. Stay informed.</h3><p>Open any 15 stories in a day to complete your daily challenge.</p></div><div class="challenge-number" id="challengeNumber">0/15</div><div class="progress-track"><i id="challengeBar"></i></div></section>
     <div class="profile-grid"><div class="stat"><b id="streak">0 🔥</b><span>DAY STREAK</span></div><div class="stat"><b id="readTotal">0/15</b><span>READ TODAY</span></div><div class="stat"><b id="savedTotal">0</b><span>SAVED STORIES</span></div></div>
-    <div class="section-title"><div><p class="kicker">YOUR COLLECTION</p><h2>Saved stories.</h2></div></div><div class="story-grid" id="savedStories"></div>
+    <div class="section-title"><div><p class="kicker">YOUR COLLECTION</p><h2>Saved stories.</h2></div><p>Your saved reads</p></div><div class="story-grid" id="savedStories"></div>
     <div class="section-title"><div><p class="kicker">A QUICK RECAP</p><h2>Daily quiz.</h2></div><p>5 questions</p></div><section class="quiz-card" id="quizBox"><h3>Test what stayed with you.</h3><p>Take a short quiz based on today's headlines.</p><button class="primary" id="startQuiz">Start quiz</button></section>
   </main>
 </div>
@@ -76,7 +76,7 @@ function imagePath(s){return s.image||s.fallback_image||''}
 function storyCard(s){
  const isSeen=!!seen[s.id],isSaved=!!saved[s.id],label=getCategoryLabel(s.category);
  const img=imagePath(s),fallback=s.fallback_image||'';
- const photoSource=/^https?:\\/\\//i.test(s.image_source||'')?s.image_source:'';
+ const photoSource=String(s.image_source||'').startsWith('http')?s.image_source:'';
  const credit='Image: '+(s.image_credit||'THE 5IVE original artwork')+(s.image_license?' · '+s.image_license:'');
  const creditLine=img?'<div class="image-credit">'+(photoSource?'<a href="'+escapeText(photoSource)+'" target="_blank" rel="noopener noreferrer" title="'+escapeText(s.image_license||'Image source and licence')+'">'+escapeText(credit)+'</a>':escapeText(credit))+'</div>':'';
  return '<article class="story" data-id="'+escapeText(s.id)+'"><div class="story-image">'+(img?'<img src="'+escapeText(img)+'" alt="'+escapeText(s.image_alt||s.title)+'" loading="lazy" decoding="async" data-fallback="'+escapeText(fallback)+'">':'<div style="height:100%;min-height:160px;background:linear-gradient(135deg,'+(CATEGORY_COLORS[s.category]||'#789')+',#e7dfc8)"></div>')+'<span class="image-label">'+escapeText(label)+'</span></div><div class="story-body"><div class="story-meta"><span>'+escapeText(label)+'</span><span>'+escapeText(dateText(s.published))+'</span></div><h3>'+escapeText(s.title||'Untitled story')+'</h3><p>'+escapeText(s.summary||'Open the original report for the complete story.')+'</p>'+creditLine+'<div class="story-actions"><button class="small-btn" data-action="read" data-id="'+escapeText(s.id)+'">Open story ↗</button><button class="small-btn '+(isSaved?'saved':'')+'" data-action="save" data-id="'+escapeText(s.id)+'">'+(isSaved?'Saved ✓':'☆ Save')+'</button><span class="read-dot">'+(isSeen?'READ':'')+'</span></div></div></article>';
