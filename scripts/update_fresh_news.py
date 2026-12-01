@@ -74,11 +74,11 @@ def add_article_images(stories):
             if image:
                 jobs[job]["image"] = image
 
-def commons_image(search_term):
-    """Find a reusable Wikimedia Commons image and return its thumbnail URL and attribution."""
+def commons_images(search_term, limit=8):
+    """Find multiple reusable Wikimedia Commons image candidates for a headline."""
     params = urllib.parse.urlencode({
         "action": "query", "generator": "search", "gsrsearch": search_term,
-        "gsrnamespace": 6, "gsrlimit": 1, "prop": "imageinfo",
+        "gsrnamespace": 6, "gsrlimit": limit, "prop": "imageinfo",
         "iiprop": "url|extmetadata", "iiurlwidth": 900, "format": "json"
     })
     req = urllib.request.Request("https://commons.wikimedia.org/w/api.php?" + params,
@@ -86,6 +86,7 @@ def commons_image(search_term):
     with urllib.request.urlopen(req, timeout=12) as response:
         payload = json.loads(response.read().decode("utf-8"))
     pages = (payload.get("query") or {}).get("pages") or {}
+    results = []
     for page in pages.values():
         info_list = page.get("imageinfo") or []
         if not info_list:
@@ -95,35 +96,34 @@ def commons_image(search_term):
         def meta_value(key):
             raw = (meta.get(key) or {}).get("value", "")
             return clean(raw)
-        return {
-            "url": info.get("thumburl") or info.get("url") or "",
+        image_url = info.get("thumburl") or info.get("url") or ""
+        if not image_url:
+            continue
+        results.append({
+            "url": image_url,
             "page": info.get("descriptionurl") or "",
             "credit": meta_value("Artist") or meta_value("Credit") or "Wikimedia Commons contributor",
             "license": meta_value("LicenseShortName") or "See source page",
             "title": clean(page.get("title", "").replace("File:", "")),
-        }
-    return None
+        })
+    return results
 
-def download_commons_image(story, category, index):
-    """Save a Commons thumbnail locally so the website does not depend on hotlinking."""
-    query = (story.get("title") or "")[:140]
-    fallback_queries = {
-        "business": "stock market trading finance business",
-        "tech": "technology artificial intelligence computer",
-        "global": "world globe international news",
-        "sports": "cricket football sports",
-        "entertainment": "cinema film entertainment",
-    }
-    candidates = []
-    for term in (query, fallback_queries.get(category, "news photography")):
-        if term and term not in candidates:
-            candidates.append(term)
-    for term in candidates:
+def download_commons_image(story, category, index, used_image_urls):
+    """Save a unique headline-specific Commons photo locally, avoiding reused URLs."""
+    query = (story.get("title") or "")[:180]
+    if not query:
+        return False
+    try:
+        results = commons_images(query, limit=8)
+    except Exception as exc:
+        print("Headline image lookup skipped for", category, index + 1, ":", str(exc)[:120])
+        return False
+    for result in results:
+        image_url = result.get("url", "")
+        if not image_url or image_url in used_image_urls:
+            continue
         try:
-            result = commons_image(term)
-            if not result or not result.get("url"):
-                continue
-            req = urllib.request.Request(result["url"], headers={"User-Agent": HEADERS["User-Agent"]})
+            req = urllib.request.Request(image_url, headers={"User-Agent": HEADERS["User-Agent"]})
             with urllib.request.urlopen(req, timeout=15) as response:
                 image_bytes = response.read(2_500_000)
                 content_type = response.headers.get("Content-Type", "")
@@ -138,9 +138,10 @@ def download_commons_image(story, category, index):
             story["image_license"] = result["license"]
             story["image_source"] = result["page"]
             story["image_alt"] = result["title"] or story.get("title", "News image")
+            used_image_urls.add(image_url)
             return True
         except Exception as exc:
-            print("Image lookup skipped for", category, index + 1, ":", str(exc)[:120])
+            print("Candidate image skipped for", category, index + 1, ":", str(exc)[:120])
     return False
 
 def add_commons_images(categories):
@@ -330,8 +331,8 @@ def main():
     all_stories = [story for category in edition["categories"] for story in category.get("stories", [])]
     add_article_images(all_stories)
 
-    # Ensure different stories do not silently share the same photo.
-    # Duplicate feed/OG images are treated as missing and replaced with a story-specific lookup.
+    # Enforce image URL uniqueness across the full edition. Duplicate feed/OG images
+    # are discarded, then each missing story gets its own headline-specific lookup.
     used_images = set()
     for story in all_stories:
         image = story.get("image", "")
@@ -344,13 +345,13 @@ def main():
             else:
                 used_images.add(image)
 
-    # Try a title-specific, reusable Commons photo for each story still missing an image.
-    # If no suitable image is found, the existing story-specific illustration is used.
+    # Only use exact-headline Commons candidates. Never fill images by category.
+    # Candidate URLs are checked against all already assigned image URLs.
     for category in edition["categories"]:
         key = category.get("id", "global")
         for index, story in enumerate(category.get("stories") or []):
             if not story.get("image"):
-                download_commons_image(story, key, index)
+                download_commons_image(story, key, index, used_images)
 
     add_story_illustrations(edition["categories"])
 
