@@ -296,6 +296,22 @@ def add_story_illustrations(categories):
                 story["image_credit"] = story.get("image_credit") or story.get("source") or "Source image"
                 story["image_source"] = story.get("image_source") or story.get("url", "")
 
+
+def add_story_specific_commons_images(categories):
+    """Fill missing publisher images with locally hosted, attributed Commons photos."""
+    jobs = []
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for category in categories:
+            key = category.get("id", "global")
+            for index, story in enumerate(category.get("stories") or []):
+                if not story.get("image"):
+                    jobs.append(pool.submit(download_commons_image, story, key, index))
+        for job in as_completed(jobs):
+            try:
+                job.result()
+            except Exception as exc:
+                print("Story image lookup skipped:", str(exc)[:160])
+
 def main():
     now = datetime.now(timezone.utc)
     cutoff = now - timedelta(hours=48)
@@ -329,6 +345,9 @@ def main():
     # Keep a distinct local illustration for stories with missing or blocked images.
     all_stories = [story for category in edition["categories"] for story in category.get("stories", [])]
     add_article_images(all_stories)
+    # Add a story-matched, locally hosted Commons photo only where the publisher feed has none.
+    add_story_specific_commons_images(edition["categories"])
+    # Every story still receives its own custom SVG fallback if no usable photo is found.
     add_story_illustrations(edition["categories"])
 
     with open("fresh-news.json", "w", encoding="utf-8") as f:
