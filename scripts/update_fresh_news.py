@@ -329,6 +329,29 @@ def main():
     # Keep a distinct local illustration for stories with missing or blocked images.
     all_stories = [story for category in edition["categories"] for story in category.get("stories", [])]
     add_article_images(all_stories)
+
+    # Ensure different stories do not silently share the same photo.
+    # Duplicate feed/OG images are treated as missing and replaced with a story-specific lookup.
+    used_images = set()
+    for story in all_stories:
+        image = story.get("image", "")
+        if image and image.startswith(("http://", "https://")):
+            if image in used_images:
+                story["image"] = ""
+                story.pop("image_credit", None)
+                story.pop("image_license", None)
+                story.pop("image_source", None)
+            else:
+                used_images.add(image)
+
+    # Try a title-specific, reusable Commons photo for each story still missing an image.
+    # If no suitable image is found, the existing story-specific illustration is used.
+    for category in edition["categories"]:
+        key = category.get("id", "global")
+        for index, story in enumerate(category.get("stories") or []):
+            if not story.get("image"):
+                download_commons_image(story, key, index)
+
     add_story_illustrations(edition["categories"])
 
     with open("fresh-news.json", "w", encoding="utf-8") as f:
