@@ -40,158 +40,6 @@ def image_from_description(description):
     match = re.search(r"<img[^>]+src=[\"']([^\"']+)[\"']", description or "", re.I)
     return safe_image_url(match.group(1)) if match else ""
 
-def article_image(url):
-    # Best-effort Open Graph/Twitter image lookup; no API key required.
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; THE5IVE-NewsBot/1.0)"})
-        with urllib.request.urlopen(req, timeout=7) as response:
-            page = response.read(250_000).decode("utf-8", errors="ignore")
-        patterns = [
-            r"<meta[^>]+property=[\"']og:image(?::secure_url)?[\"'][^>]+content=[\"']([^\"']+)",
-            r"<meta[^>]+content=[\"']([^\"']+)[\"'][^>]+property=[\"']og:image(?::secure_url)?[\"']",
-            r"<meta[^>]+name=[\"']twitter:image(?::src)?[\"'][^>]+content=[\"']([^\"']+)",
-            r"<meta[^>]+content=[\"']([^\"']+)[\"'][^>]+name=[\"']twitter:image(?::src)?[\"']",
-        ]
-        for pattern in patterns:
-            match = re.search(pattern, page, re.I)
-            if match:
-                image = safe_image_url(urllib.parse.urljoin(response.geturl(), match.group(1)))
-                if image:
-                    return image
-    except Exception:
-        pass
-    return ""
-
-def add_article_images(stories):
-    # Prefer an image embedded in the RSS entry, then try the publisher's OG image.
-    missing = [story for story in stories if not story.get("image") and story.get("url")]
-    if not missing:
-        return
-    with ThreadPoolExecutor(max_workers=5) as pool:
-        jobs = {pool.submit(article_image, story["url"]): story for story in missing}
-        for job in as_completed(jobs):
-            image = job.result()
-            if image:
-                jobs[job]["image"] = image
-
-def commons_images(search_term, limit=8):
-    """Find multiple reusable Wikimedia Commons image candidates for a headline."""
-    params = urllib.parse.urlencode({
-        "action": "query", "generator": "search", "gsrsearch": search_term,
-        "gsrnamespace": 6, "gsrlimit": limit, "prop": "imageinfo",
-        "iiprop": "url|extmetadata", "iiurlwidth": 900, "format": "json"
-    })
-    req = urllib.request.Request("https://commons.wikimedia.org/w/api.php?" + params,
-        headers={"User-Agent": "THE5IVE-NewsBot/1.0 (daily news site; image attribution included)"})
-    with urllib.request.urlopen(req, timeout=12) as response:
-        payload = json.loads(response.read().decode("utf-8"))
-    pages = (payload.get("query") or {}).get("pages") or {}
-    results = []
-    for page in pages.values():
-        info_list = page.get("imageinfo") or []
-        if not info_list:
-            continue
-        info = info_list[0]
-        meta = info.get("extmetadata") or {}
-        def meta_value(key):
-            raw = (meta.get(key) or {}).get("value", "")
-            return clean(raw)
-        image_url = info.get("thumburl") or info.get("url") or ""
-        if not image_url:
-            continue
-        results.append({
-            "url": image_url,
-            "page": info.get("descriptionurl") or "",
-            "credit": meta_value("Artist") or meta_value("Credit") or "Wikimedia Commons contributor",
-            "license": meta_value("LicenseShortName") or "See source page",
-            "title": clean(page.get("title", "").replace("File:", "")),
-        })
-    return results
-
-def download_commons_image(story, category, index, used_image_urls):
-    """Save a unique headline-specific Commons photo locally, avoiding reused URLs."""
-    query = (story.get("title") or "")[:180]
-    if not query:
-        return False
-    try:
-        results = commons_images(query, limit=8)
-    except Exception as exc:
-        print("Headline image lookup skipped for", category, index + 1, ":", str(exc)[:120])
-        return False
-    for result in results:
-        image_url = result.get("url", "")
-        if not image_url or image_url in used_image_urls:
-            continue
-        try:
-            req = urllib.request.Request(image_url, headers={"User-Agent": HEADERS["User-Agent"]})
-            with urllib.request.urlopen(req, timeout=15) as response:
-                image_bytes = response.read(2_500_000)
-                content_type = response.headers.get("Content-Type", "")
-            if not content_type.startswith("image/") or len(image_bytes) < 1500:
-                continue
-            os.makedirs("news-images", exist_ok=True)
-            path = "news-images/" + category + "-" + str(index + 1) + ".jpg"
-            with open(path, "wb") as out:
-                out.write(image_bytes)
-            story["image"] = path
-            story["image_credit"] = result["credit"]
-            story["image_license"] = result["license"]
-            story["image_source"] = result["page"]
-            story["image_alt"] = result["title"] or story.get("title", "News image")
-            used_image_urls.add(image_url)
-            return True
-        except Exception as exc:
-            print("Candidate image skipped for", category, index + 1, ":", str(exc)[:120])
-    return False
-
-def add_commons_images(categories):
-    # Make at most one Commons lookup per category to avoid rate limits.
-    # Reuse a category-relevant licensed photo across that category's headlines.
-    for category in categories:
-        stories = category.get("stories") or []
-        if not stories:
-            continue
-        key = category.get("id", "global")
-        representative = {
-            "title": "",
-            "image": "",
-            "image_credit": "",
-            "image_license": "",
-            "image_source": "",
-            "image_alt": "",
-        }
-        queries = {
-            "business": "stock market business finance",
-            "tech": "technology computer artificial intelligence",
-            "global": "Earth globe world",
-            "sports": "cricket football sport",
-            "entertainment": "cinema film",
-        }
-        try:
-            result = commons_image(queries.get(key, "news photography"))
-            if result and result.get("url"):
-                req = urllib.request.Request(result["url"], headers={"User-Agent": HEADERS["User-Agent"]})
-                with urllib.request.urlopen(req, timeout=15) as response:
-                    image_bytes = response.read(2_500_000)
-                    content_type = response.headers.get("Content-Type", "")
-                if content_type.startswith("image/") and len(image_bytes) >= 1500:
-                    os.makedirs("news-images", exist_ok=True)
-                    path = "news-images/" + key + "-editorial.jpg"
-                    with open(path, "wb") as out:
-                        out.write(image_bytes)
-                    representative.update({
-                        "image": path,
-                        "image_credit": result["credit"],
-                        "image_license": result["license"],
-                        "image_source": result["page"],
-                        "image_alt": result["title"] or queries.get(key, "News"),
-                    })
-        except Exception as exc:
-            print("Category image lookup skipped for", key, ":", str(exc)[:160])
-        if representative["image"]:
-            for story in stories:
-                story.update(representative)
-
 def fetch_feed(query):
     params = urllib.parse.urlencode({
         "q": query + " when:2d",
@@ -199,8 +47,16 @@ def fetch_feed(query):
     })
     url = "https://news.google.com/rss/search?" + params
     req = urllib.request.Request(url, headers=HEADERS)
-    with urllib.request.urlopen(req, timeout=25) as response:
-        data = response.read()
+    data = None
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=25) as response:
+                data = response.read()
+            break
+        except Exception:
+            if attempt == 2:
+                raise
+            time.sleep(3 * (attempt + 1))
     root = ET.fromstring(data)
     entries = []
     for item in root.findall("./channel/item"):
@@ -234,52 +90,228 @@ def fetch_feed(query):
     return entries
 
 
-def illustration_svg(story, category, index):
-    """Create a distinct, locally hosted editorial illustration for one story."""
-    title = story.get("title", "Latest news")
-    low = title.lower()
-    palettes = {
-        "business": ("#073b35", "#14b88a", "#f3c969"),
-        "tech": ("#101b49", "#4b8cff", "#b7f3ff"),
-        "global": ("#25205d", "#9b8cff", "#f5c76b"),
-        "sports": ("#4a250c", "#ff963d", "#f6e7b5"),
-        "entertainment": ("#47133f", "#ed6bb9", "#ffd36e"),
+# ---------------------------------------------------------------------------
+# Story images: (1) a relevant real photo from Wikimedia Commons when a clearly
+# matching one exists, otherwise (2) a story-specific illustration drawn from the
+# story's own topic. Every story gets its own file: news-images/<category>-<n>.<ext>
+# ---------------------------------------------------------------------------
+STOP = set("""a an the and or of in on at to for from with by as is are was were be been it its this that these those
+after before over under into about amid says say said new news live today top latest first how why what who when will
+could would may might not no yes more most less than up down out off per vs via also back one two three four five among
+india indian's indias""".split())
+
+# regex -> (icon, label, commons search hint). Checked in order; first match wins.
+TOPICS = [  # first match wins; patterns are wrapped in \b...\b when matched
+    (r"encrypt\w*|cyber\w*|hack\w*|security|breach|privacy|password", "lock", "SECURITY", "padlock cybersecurity"),
+    (r"hiring|workforce|jobs?|layoffs?|employees?|talent|workplace", "people", "WORK & PEOPLE", "office workers"),
+    (r"startups?|funding|round|raises|raised|venture|vcs?|series [a-d]|valuation|unicorn", "rocket", "STARTUPS", "startup office team"),
+    (r"marine|naval|navy|war|missiles?|military|army|ceasefire|conflict|shipping|vessels?", "ship", "WAR & SECURITY", "naval ship sea"),
+    (r"openai|anthropic|chatgpt|ai|artificial intelligence|llm|chips?|semiconductors?|nvidia", "chip", "AI & CHIPS", "computer chip circuit board"),
+    (r"iphones?|android|smartphones?|samsung|apple|gadgets?|laptops?|app|software", "phone", "GADGETS", "smartphone"),
+    (r"gold|silver|bullion", "gold", "GOLD", "gold bars bullion"),
+    (r"sensex|nifty|stocks?|share price|shares|market|trading|ipo|closing bell|equity|equities", "stocks", "MARKETS", "stock exchange trading floor"),
+    (r"rupee|forex|dollar|currency|usd", "coin", "CURRENCY", "Indian rupee banknotes"),
+    (r"brent|crude|oil|opec|petrol|diesel|fuel", "oil", "OIL & ENERGY", "oil barrels refinery"),
+    (r"rbi|banks?|gdp|inflation|interest rates?|repo|fii|capital|loans?|economy|fiscal|budget|taxes|tax", "bank", "ECONOMY", "Reserve Bank of India building"),
+    (r"visits?|summit|talks|treaty|ties|bilateral|diplomat\w*|rapprochement|trade deal", "handshake", "DIPLOMACY", "diplomatic meeting handshake"),
+    (r"coalition|elections?|senate|parliament|votes?|polls?|democrats?|republicans?|party|minister|congress|knesset", "dome", "POLITICS", "parliament building"),
+    (r"teaching|schools?|universit\w+|education|language|students?|exams?", "book", "EDUCATION", "open book classroom"),
+    (r"climate|floods?|storms?|earthquakes?|weather|cyclones?|heatwave", "cloud", "CLIMATE", "storm clouds weather"),
+    (r"space|isro|nasa|satellites?|moon|mars", "satellite", "SPACE", "satellite space"),
+    (r"cricket|wickets?|bcci|ipl|batting|bowler|t20|test|odi|kohli|gill|gambhir|umpires?|pbks|ashwin|bumrah|rohit", "cricket", "CRICKET", "cricket match stadium"),
+    (r"football|soccer|fifa|isl|ifl|i-league|premier league|clubs?|sc|fc|goals?|striker", "football", "FOOTBALL", "football match stadium"),
+    (r"tennis|wimbledon|atp|wta|grand slam", "tennis", "TENNIS", "tennis court"),
+    (r"formula 1|formula one|f1|grand prix|racing|motogp", "race", "MOTORSPORT", "racing car circuit"),
+    (r"basketball|nba|wnba", "basket", "BASKETBALL", "basketball court"),
+    (r"olympics?|medals?|trophy|cup|final|champions?|tournament|league", "trophy", "SPORT", "trophy cup"),
+    (r"films?|movies?|box office|trailer|bollywood|director|cinema|release|netflix|ott|series|web show", "clap", "FILM & TV", "cinema film projector"),
+    (r"songs?|albums?|music|concerts?|singer|band|tour", "music", "MUSIC", "concert stage lights"),
+    (r"actor|actress|star|celebrity|wedding|awards?", "star", "CELEBRITY", "red carpet film premiere"),
+]
+FALLBACK_ICON = {"business": "stocks", "tech": "chip", "global": "globe", "sports": "trophy", "entertainment": "clap"}
+FALLBACK_LABEL = {"business": "BUSINESS", "tech": "TECHNOLOGY", "global": "WORLD", "sports": "SPORTS", "entertainment": "ENTERTAINMENT"}
+
+
+def classify(title, category):
+    low = " " + (title or "").lower() + " "
+    for pattern, icon, label, hint in TOPICS:
+        if re.search(r"(?<![a-z0-9])(?:" + pattern + r")(?![a-z0-9])", low):
+            return icon, label, hint
+    return FALLBACK_ICON.get(category, "globe"), FALLBACK_LABEL.get(category, "NEWS"), ""
+
+
+def keywords(title):
+    """Proper nouns and distinctive words from a headline (source suffix removed)."""
+    title = re.sub(r"\s[-|–—]\s[^-|–—]+$", "", title or "")
+    words = re.findall(r"[A-Za-z][A-Za-z'’]+", title)
+    names = []
+    for i, w in enumerate(words):
+        w = re.sub(r"['’]s?$", "", w)
+        if i == 0 or not w[0].isupper() or w.lower() in STOP or len(w) < 3:
+            continue  # first word is capitalised only because it starts the headline
+        names.append(w)
+    return names
+
+
+def commons_queries(title, hint):
+    names = keywords(title)
+    queries = []
+    if len(names) >= 2:
+        queries.append(" ".join(names[:3]))
+    if names and hint:
+        queries.append(names[0] + " " + hint.split()[0])
+    if hint:
+        queries.append(hint)
+    return [q for q in dict.fromkeys(queries) if q]
+
+
+def commons_images(search_term, limit=8):
+    """Reusable photo candidates from Wikimedia Commons for one search."""
+    params = urllib.parse.urlencode({
+        "action": "query", "generator": "search", "gsrsearch": search_term + " filetype:bitmap",
+        "gsrnamespace": 6, "gsrlimit": limit, "prop": "imageinfo",
+        "iiprop": "url|size|extmetadata", "iiurlwidth": 900, "format": "json"
+    })
+    req = urllib.request.Request("https://commons.wikimedia.org/w/api.php?" + params,
+        headers={"User-Agent": "THE5IVE-NewsBot/1.0 (daily news site; image attribution included)"})
+    with urllib.request.urlopen(req, timeout=15) as response:
+        payload = json.loads(response.read().decode("utf-8"))
+    pages = (payload.get("query") or {}).get("pages") or {}
+    results = []
+    for page in sorted(pages.values(), key=lambda p: p.get("index", 0)):
+        info_list = page.get("imageinfo") or []
+        if not info_list:
+            continue
+        info = info_list[0]
+        meta = info.get("extmetadata") or {}
+        def mv(key):
+            return clean((meta.get(key) or {}).get("value", ""))
+        licence = mv("LicenseShortName")
+        # Only freely reusable licences; skip logos, maps, diagrams and tiny images.
+        if not re.match(r"(CC|Public domain|PD)", licence, re.I):
+            continue
+        url = info.get("thumburl") or info.get("url") or ""
+        title = clean(page.get("title", "").replace("File:", ""))
+        if not url or re.search(r"logo|map|flag|diagram|icon|screenshot|\.svg|\.pdf|\.tif", (title + url).lower()):
+            continue
+        if (info.get("width") or 0) < 600 or (info.get("width") or 0) < (info.get("height") or 0):
+            continue  # want landscape photos that fit the card
+        results.append({"url": url, "page": info.get("descriptionurl") or "", "title": title,
+                        "credit": mv("Artist") or mv("Credit") or "Wikimedia Commons contributor",
+                        "license": licence})
+    return results
+
+
+def relevant(candidate_title, query):
+    """The photo's own title must share a distinctive word with what we searched."""
+    words = {w.lower() for w in re.findall(r"[A-Za-z]{4,}", query) if w.lower() not in STOP}
+    return any(w in candidate_title.lower() for w in words)
+
+
+def download_commons_image(story, category, index, used_urls, hint):
+    for query in commons_queries(story.get("title", ""), hint):
+        try:
+            results = commons_images(query)
+        except Exception as exc:
+            print("Photo lookup skipped for", category, index + 1, ":", str(exc)[:120])
+            continue
+        for result in results:
+            if result["url"] in used_urls or not relevant(result["title"], query):
+                continue
+            try:
+                req = urllib.request.Request(result["url"], headers={"User-Agent": HEADERS["User-Agent"]})
+                with urllib.request.urlopen(req, timeout=20) as response:
+                    data = response.read(2_500_000)
+                    ctype = response.headers.get("Content-Type", "")
+                if not ctype.startswith("image/") or len(data) < 5000:
+                    continue
+                os.makedirs("news-images", exist_ok=True)
+                path = f"news-images/{category}-{index + 1}.jpg"
+                with open(path, "wb") as out:
+                    out.write(data)
+                story.update({"image": path, "image_credit": result["credit"] + " / Wikimedia Commons",
+                              "image_license": result["license"], "image_source": result["page"],
+                              "image_alt": result["title"] or story.get("title", "News image")})
+                used_urls.add(result["url"])
+                time.sleep(0.5)  # be polite to Commons
+                return True
+            except Exception as exc:
+                print("Candidate skipped for", category, index + 1, ":", str(exc)[:120])
+    return False
+
+
+def _icon(name, a, g, bg, s):
+    """Draw one topic icon on a 360x202 canvas. a=accent, g=glow, bg=dark, s=story seed."""
+    j = s % 40  # small per-story variation
+    P = {
+    "stocks": f'<path d="M40 150 L95 112 L140 128 L200 70 L250 88 L318 38" fill="none" stroke="{g}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'
+              + "".join(f'<rect x="{60+i*42}" y="{150-(24+(s*(i+3))%60)}" width="20" height="{24+(s*(i+3))%60}" rx="3" fill="{a}" opacity=".85"/>' for i in range(6)),
+    "coin": f'<circle cx="150" cy="96" r="58" fill="{g}"/><circle cx="150" cy="96" r="47" fill="none" stroke="{bg}" stroke-width="4"/><text x="150" y="119" text-anchor="middle" font-family="Georgia,serif" font-size="66" font-weight="700" fill="{bg}">&#8377;</text><circle cx="238" cy="118" r="34" fill="{a}" opacity=".9"/><text x="238" y="130" text-anchor="middle" font-family="Georgia,serif" font-size="36" font-weight="700" fill="{bg}">$</text>',
+    "oil": f'<rect x="100" y="48" width="80" height="102" rx="12" fill="{a}"/><path d="M100 76 H180 M100 122 H180" stroke="{bg}" stroke-width="5"/><path d="M215 150 Q215 108 240 96 Q265 108 265 150 Z" fill="{g}"/><path d="M240 96 Q252 78 240 60 Q228 78 240 96Z" fill="{g}" opacity=".7"/>',
+    "gold": f'<path d="M78 152 L100 110 H196 L218 152Z" fill="#f0b429"/><path d="M78 152 L218 152 L214 160 H82Z" fill="#b8860b"/><path d="M148 110 L168 72 H246 L266 110Z" fill="#ffd45e"/><path d="M148 110 H266 L262 118 H152Z" fill="#c9971c"/><path d="M112 126 H176" stroke="#fff3c4" stroke-width="4" stroke-linecap="round" opacity=".7"/><circle cx="276" cy="52" r="9" fill="#ffd45e" opacity=".7"/>',
+    "bank": f'<path d="M80 74 L180 36 L280 74Z" fill="{g}"/>' + "".join(f'<rect x="{98+i*44}" y="82" width="22" height="58" fill="{a}"/>' for i in range(4)) + f'<rect x="76" y="144" width="208" height="12" rx="3" fill="{g}"/>',
+    "rocket": f'<path d="M180 30 Q214 66 206 118 H154 Q146 66 180 30Z" fill="{g}"/><circle cx="180" cy="76" r="14" fill="{bg}" stroke="{a}" stroke-width="4"/><path d="M154 100 L128 134 L156 124Z M206 100 L232 134 L204 124Z" fill="{a}"/><path d="M168 122 Q180 160 192 122Z" fill="#ff9d3d"/>',
+    "lock": f'<path d="M142 84 V68 a38 38 0 0 1 76 0 V84" fill="none" stroke="{g}" stroke-width="12"/><rect x="118" y="82" width="124" height="82" rx="14" fill="{a}"/><circle cx="180" cy="116" r="11" fill="{bg}"/><rect x="175" y="120" width="10" height="26" rx="4" fill="{bg}"/>',
+    "chip": f'<rect x="120" y="50" width="120" height="100" rx="12" fill="{a}" opacity=".95"/><rect x="142" y="70" width="76" height="60" rx="6" fill="{bg}"/>' + "".join(f'<path d="M{132+i*24} 50 v-16 M{132+i*24} 150 v16" stroke="{g}" stroke-width="5" stroke-linecap="round"/>' for i in range(4)) + f'<path d="M180 80 l6 14 14 6 -14 6 -6 14 -6 -14 -14 -6 14 -6z" fill="{g}"/>',
+    "phone": f'<rect x="128" y="30" width="86" height="148" rx="16" fill="{a}"/><rect x="136" y="44" width="70" height="116" rx="6" fill="{bg}"/><circle cx="171" cy="170" r="4" fill="{g}"/><path d="M148 80 h46 M148 100 h30 M148 120 h40" stroke="{g}" stroke-width="5" stroke-linecap="round"/>',
+    "people": "".join(f'<circle cx="{x}" cy="{y-30}" r="{r}" fill="{c}"/><path d="M{x-r-10} {y+34} Q{x} {y-10} {x+r+10} {y+34}Z" fill="{c}"/>' for x, y, r, c in [(110, 112, 20, a), (180, 100, 26, g), (250, 112, 20, a)]),
+    "dome": f'<path d="M100 104 a80 62 0 0 1 160 0Z" fill="{g}"/><rect x="176" y="26" width="8" height="18" fill="{g}"/><rect x="86" y="104" width="188" height="10" fill="{a}"/>' + "".join(f'<rect x="{102+i*34}" y="116" width="16" height="40" fill="{a}"/>' for i in range(5)) + f'<rect x="76" y="156" width="208" height="10" rx="3" fill="{g}"/>',
+    "handshake": f'<path d="M110 160 V40" stroke="{g}" stroke-width="6" stroke-linecap="round"/><path d="M110 44 H190 L176 66 L190 88 H110Z" fill="{a}"/><path d="M250 160 V40" stroke="{g}" stroke-width="6" stroke-linecap="round"/><path d="M250 44 H170 L184 66 L170 88 H250Z" fill="{g}" opacity=".9"/><path d="M130 130 H230 M214 118 L230 130 L214 142 M146 118 L130 130 L146 142" stroke="{g}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+    "ship": f'<path d="M60 112 H300 L268 156 H92Z" fill="{a}"/><rect x="130" y="76" width="100" height="36" fill="{g}"/><rect x="164" y="48" width="32" height="28" fill="{g}" opacity=".85"/><path d="M0 168 q30 -14 60 0 t60 0 t60 0 t60 0 t60 0 t60 0" stroke="{g}" stroke-width="5" fill="none" opacity=".6"/>',
+    "book": f'<path d="M180 54 Q130 36 76 50 V150 Q130 138 180 156Z" fill="{a}"/><path d="M180 54 Q230 36 284 50 V150 Q230 138 180 156Z" fill="{g}"/><path d="M96 78 Q130 70 164 80 M96 100 Q130 92 164 102 M196 80 Q230 70 264 78" stroke="{bg}" stroke-width="4" fill="none" opacity=".6"/>',
+    "cloud": f'<path d="M98 112 a34 34 0 0 1 14 -62 a46 46 0 0 1 88 -6 a36 36 0 0 1 28 68Z" fill="{a}"/><path d="M130 124 l-14 30 M170 124 l-14 30 M210 124 l-14 30" stroke="{g}" stroke-width="6" stroke-linecap="round"/><path d="M236 40 l-18 36 h16 l-12 34 32 -44 h-18z" fill="{g}"/>',
+    "satellite": f'<rect x="146" y="76" width="68" height="50" rx="8" fill="{a}" transform="rotate(-28 180 101)"/><rect x="62" y="70" width="64" height="28" fill="{g}" transform="rotate(-28 94 84)"/><rect x="236" y="106" width="64" height="28" fill="{g}" transform="rotate(-28 268 120)"/><circle cx="300" cy="40" r="22" fill="{g}" opacity=".7"/><circle cx="60" cy="150" r="3" fill="#fff"/><circle cx="110" cy="36" r="2" fill="#fff"/>',
+    "cricket": f'<path d="M{70+j} 160 L{150+j} 44" stroke="{g}" stroke-width="24" stroke-linecap="round"/><path d="M{70+j} 160 L{150+j} 44" stroke="{bg}" stroke-width="4" opacity=".35"/><circle cx="238" cy="86" r="24" fill="#d63a3a"/><path d="M222 70 Q236 86 222 102 M254 70 Q240 86 254 102" stroke="#fff" stroke-width="3" fill="none"/><path d="M284 160 v-52 m14 52 v-52 m14 52 v-52" stroke="{g}" stroke-width="7" stroke-linecap="round"/>',
+    "football": f'<circle cx="180" cy="98" r="62" fill="#f7f4ed"/><path d="M180 66 l26 19 -10 31 h-32 l-10 -31z" fill="{bg}"/><path d="M180 36 v30 M206 85 l32 -10 M196 116 l20 28 M164 116 l-20 28 M154 85 l-32 -10" stroke="{bg}" stroke-width="4" fill="none"/>',
+    "tennis": f'<ellipse cx="148" cy="84" rx="38" ry="52" transform="rotate(-28 148 84)" fill="none" stroke="{g}" stroke-width="9"/><path d="M126 60 l44 48 M146 44 l30 40 M118 80 l30 38" stroke="{g}" stroke-width="2" opacity=".7"/><path d="M174 134 L214 176" stroke="{g}" stroke-width="12" stroke-linecap="round"/><circle cx="256" cy="66" r="20" fill="#d9ef63"/>',
+    "race": f'<path d="M30 160 Q110 100 190 140 T340 70" fill="none" stroke="{g}" stroke-width="10" opacity=".35"/><path d="M74 128 L112 90 H214 L258 126 L292 134 V152 H66Z" fill="{a}"/><circle cx="116" cy="152" r="19" fill="#12161c" stroke="{g}" stroke-width="5"/><circle cx="246" cy="152" r="19" fill="#12161c" stroke="{g}" stroke-width="5"/><path d="M132 100 h50 v22 h-62z" fill="{bg}" opacity=".7"/>',
+    "basket": f'<circle cx="180" cy="102" r="52" fill="#e98538"/><path d="M128 102 H232 M180 50 Q148 102 180 154 M180 50 Q212 102 180 154" stroke="#5e3319" stroke-width="4" fill="none"/><path d="M258 40 h50 v8 h-50z" fill="{g}"/><path d="M262 48 l8 28 h30 l8 -28" fill="none" stroke="{g}" stroke-width="3"/>',
+    "trophy": f'<path d="M132 44 H228 V92 a48 48 0 0 1 -96 0Z" fill="{g}"/><path d="M132 56 H104 q0 44 34 50 M228 56 H256 q0 44 -34 50" fill="none" stroke="{g}" stroke-width="8"/><rect x="170" y="130" width="20" height="24" fill="{g}"/><rect x="140" y="154" width="80" height="14" rx="4" fill="{a}"/><path d="M180 62 l6 14 15 2 -11 10 3 15 -13 -8 -13 8 3 -15 -11 -10 15 -2z" fill="{bg}" opacity=".5"/>',
+    "clap": f'<rect x="96" y="82" width="168" height="84" rx="8" fill="{a}"/><path d="M96 82 L116 40 L274 62 L264 82Z" fill="{g}"/>' + "".join(f'<path d="M{118+i*40} 44 l-14 36" stroke="{bg}" stroke-width="9"/>' for i in range(4)) + f'<path d="M156 104 L156 148 L196 126Z" fill="{g}"/>',
+    "music": f'<path d="M150 150 V56 L238 36 V130" fill="none" stroke="{g}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="132" cy="152" rx="24" ry="18" fill="{a}"/><ellipse cx="220" cy="132" rx="24" ry="18" fill="{a}"/>',
+    "star": f'<path d="M180 28 l20 46 50 5 -38 33 12 49 -44 -26 -44 26 12 -49 -38 -33 50 -5z" fill="{g}"/><path d="M92 40 l5 11 12 2 -9 8 3 12 -11 -6 -11 6 3 -12 -9 -8 12 -2z" fill="{a}"/><path d="M276 120 l5 11 12 2 -9 8 3 12 -11 -6 -11 6 3 -12 -9 -8 12 -2z" fill="{a}"/>',
+    "globe": f'<circle cx="180" cy="98" r="66" fill="{a}" opacity=".3" stroke="{g}" stroke-width="5"/><ellipse cx="180" cy="98" rx="30" ry="66" fill="none" stroke="{g}" stroke-width="4"/><path d="M114 98 H246 M126 66 Q180 86 234 66 M126 130 Q180 110 234 130" fill="none" stroke="{g}" stroke-width="4"/>',
     }
-    bg, accent, glow = palettes.get(category, ("#142c3a", "#39a9c9", "#f4ce75"))
+    return P.get(name, P["globe"])
+
+
+def illustration_svg(story, category, index):
+    """A story-specific illustration: icon chosen from the headline's topic, recoloured per story."""
+    title = story.get("title", "Latest news")
+    icon, label, _ = classify(title, category)
+    base = {
+        "business": (210, 70), "tech": (225, 65), "global": (255, 60), "sports": (22, 75), "entertainment": (320, 65),
+    }
+    hue, sat = base.get(category, (200, 60))
     seed = sum(ord(c) for c in title) + index * 37
-    x1, x2, x3 = 60 + seed % 90, 190 + seed % 80, 280 - seed % 55
-    if category == "sports":
-        if re.search(r"cricket|wicket|bcci|ipl|batting|bowler|t20", low):
-            scene = f'<path d="M{ x1 } 148 L{ x1+85 } 52" stroke="{glow}" stroke-width="19" stroke-linecap="round"/><circle cx="{x2}" cy="86" r="17" fill="{accent}"/><path d="M{ x2-6 } 71 Q{x2+12} 86 {x2-6} 101" stroke="{bg}" stroke-width="3" fill="none"/><path d="M{ x3 } 104 v45 m12 -45 v45 m12 -45 v45" stroke="{glow}" stroke-width="6" stroke-linecap="round"/>'
-        elif re.search(r"football|soccer|fifa|goal|premier league", low):
-            scene = f'<circle cx="{x1+80}" cy="94" r="52" fill="#f7f4ed"/><path d="M{x1+80} 68 l20 14 -8 24 h-24 l-8 -24z M{x1+80} 42 l12 8 M{x1+130} 73 l-17 9 M{x1+120} 132 l-15 -9" stroke="{accent}" stroke-width="5" fill="none"/>'
-        elif re.search(r"tennis|wimbledon|atp|wta|grand slam", low):
-            scene = f'<rect x="48" y="48" width="220" height="108" rx="8" fill="{accent}" opacity=".22" stroke="{glow}" stroke-width="3"/><path d="M158 49 V155 M48 102 H268" stroke="{glow}" stroke-width="3"/><ellipse cx="{x3}" cy="76" rx="25" ry="35" transform="rotate(32 {x3} 76)" stroke="{glow}" stroke-width="7" fill="none"/><circle cx="{x2}" cy="48" r="10" fill="#d9ef63"/>'
-        elif re.search(r"formula 1|formula one|f1|grand prix|racing", low):
-            scene = f'<path d="M25 145 Q120 70 200 132 T335 66" fill="none" stroke="{glow}" stroke-width="12" opacity=".35"/><path d="M80 115 L112 82 H210 L250 116 L275 124 V139 H70 Z" fill="{accent}"/><circle cx="116" cy="140" r="17" fill="#101820" stroke="{glow}" stroke-width="4"/><circle cx="232" cy="140" r="17" fill="#101820" stroke="{glow}" stroke-width="4"/>'
-        elif re.search(r"basketball|nba|wnba", low):
-            scene = f'<rect x="35" y="43" width="290" height="116" rx="9" fill="{accent}" opacity=".2" stroke="{glow}" stroke-width="3"/><circle cx="{x2}" cy="94" r="39" fill="#e98538" stroke="{glow}" stroke-width="3"/><path d="M{x2-39} 94 H{x2+39} M{x2} 55 Q{x2-28} 94 {x2} 133 M{x2} 55 Q{x2+28} 94 {x2} 133" stroke="#653c22" stroke-width="3" fill="none"/>'
+    hue = (hue + (seed % 5) * 9 - 18) % 360
+    bg, a, g = f"hsl({hue} {sat}% 14%)", f"hsl({hue} {sat}% 48%)", f"hsl({(hue + 40) % 360} 85% 72%)"
+    esc = lambda t: t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    short = re.sub(r"\s[-|–—]\s[^-|–—]+$", "", title).strip()
+    words, lines, cur = short.split(), [], ""
+    for w in words:
+        if len(cur) + len(w) + 1 > 52 and cur:
+            lines.append(cur); cur = w
         else:
-            scene = f'<path d="M70 145 L120 68 L165 145 Z" fill="{accent}"/><path d="M190 145 L240 54 L290 145 Z" fill="{glow}" opacity=".8"/><circle cx="{x2}" cy="82" r="19" fill="{bg}" stroke="{glow}" stroke-width="5"/>'
-    elif category == "business":
-        scene = f'<path d="M45 145 L45 110 L90 110 L90 86 L135 86 L135 63 L180 63" fill="none" stroke="{glow}" stroke-width="8" stroke-linecap="round"/><rect x="205" y="85" width="25" height="65" rx="4" fill="{accent}"/><rect x="240" y="61" width="25" height="89" rx="4" fill="{glow}"/><rect x="275" y="39" width="25" height="111" rx="4" fill="{accent}"/>'
-    elif category == "tech":
-        scene = f'<rect x="78" y="42" width="142" height="112" rx="17" fill="{accent}" opacity=".22" stroke="{glow}" stroke-width="4"/><rect x="96" y="59" width="106" height="77" rx="9" fill="{bg}" stroke="{accent}" stroke-width="3"/><circle cx="{x1+80}" cy="96" r="9" fill="{glow}"/><path d="M{ x1+80 } 66 V126 M{ x1+50 } 96 H{ x1+110 }" stroke="{accent}" stroke-width="4"/><path d="M245 70 h45 M267 48 v45" stroke="{glow}" stroke-width="6" stroke-linecap="round"/>'
-    elif category == "global":
-        scene = f'<circle cx="150" cy="98" r="63" fill="{accent}" opacity=".24" stroke="{glow}" stroke-width="4"/><ellipse cx="150" cy="98" rx="28" ry="63" fill="none" stroke="{glow}" stroke-width="3"/><path d="M88 98 H212 M101 68 Q150 88 199 68 M101 128 Q150 108 199 128" fill="none" stroke="{glow}" stroke-width="3"/><path d="M245 140 L275 80 L305 140 Z" fill="{accent}"/>'
-    else:
-        scene = f'<rect x="72" y="48" width="140" height="105" rx="10" fill="{accent}"/><rect x="83" y="59" width="118" height="83" rx="5" fill="{bg}"/><path d="M125 77 L125 124 L166 100 Z" fill="{glow}"/><circle cx="270" cy="74" r="34" fill="{glow}" opacity=".8"/>'
-    safe_title = (title[:54]).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="900" height="506" viewBox="0 0 360 202">
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="{bg}"/><stop offset="1" stop-color="{accent}"/></linearGradient><radialGradient id="r"><stop stop-color="{glow}" stop-opacity=".45"/><stop offset="1" stop-color="{bg}" stop-opacity="0"/></radialGradient></defs>
-<rect width="360" height="202" fill="url(#g)"/><circle cx="{x3}" cy="64" r="100" fill="url(#r)"/><circle cx="310" cy="25" r="55" fill="{glow}" opacity=".08"/>{scene}
-<path d="M0 166 Q100 145 180 170 T360 160 V202 H0Z" fill="{bg}" opacity=".68"/>
-<text x="20" y="184" font-family="Arial,sans-serif" font-size="9" font-weight="700" letter-spacing="1.2" fill="{glow}">THE 5IVE  /  {category.upper()}</text>
-<text x="20" y="198" font-family="Arial,sans-serif" font-size="6.5" fill="#ffffff" opacity=".85">{safe_title}</text>
+            cur = (cur + " " + w).strip()
+    lines.append(cur)
+    if len(lines) > 2:
+        lines = [lines[0], lines[1].rstrip(" ,.;:") + "…"]
+    line1, line2 = lines[0], (lines[1] if len(lines) > 1 else "")
+    dots = "".join(f'<circle cx="{(seed*(k+3)*7)%340+10}" cy="{(seed*(k+5)*11)%130+8}" r="{1+(k%3)}" fill="#fff" opacity=".35"/>' for k in range(9))
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="900" height="506" viewBox="0 0 360 202" role="img" aria-label="{esc(label)} illustration">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="{bg}"/><stop offset="1" stop-color="hsl({hue} {sat}% 26%)"/></linearGradient><radialGradient id="r"><stop stop-color="{g}" stop-opacity=".4"/><stop offset="1" stop-color="{bg}" stop-opacity="0"/></radialGradient></defs>
+<rect width="360" height="202" fill="url(#g)"/><circle cx="{190 + seed % 80}" cy="80" r="110" fill="url(#r)"/>{dots}
+<g transform="translate(18 -6) scale(.9)">{_icon(icon, a, g, bg, seed)}</g>
+<rect x="0" y="150" width="360" height="52" fill="{bg}" opacity=".78"/>
+<text x="20" y="168" font-family="Arial,sans-serif" font-size="9" font-weight="700" letter-spacing="1.4" fill="{g}">THE 5IVE  /  {esc(label)}</text>
+<text x="20" y="182" font-family="Arial,sans-serif" font-size="8" fill="#fff">{esc(line1)}</text>
+<text x="20" y="194" font-family="Arial,sans-serif" font-size="8" fill="#fff" opacity=".85">{esc(line2)}</text>
 </svg>'''
 
+
 def add_story_illustrations(categories):
-    """Create a local editorial fallback while preserving publisher images when available."""
+    """Every story gets a topic-specific illustration; it is used when no relevant photo was found."""
     os.makedirs("news-images", exist_ok=True)
     for category in categories:
         key = category.get("id", "global")
@@ -290,12 +322,11 @@ def add_story_illustrations(categories):
             story["fallback_image"] = filename
             if not story.get("image"):
                 story["image"] = filename
-                story["image_alt"] = "Original THE 5IVE illustration: " + story.get("title", "news story")
-                story["image_credit"] = "THE 5IVE original artwork"
+                story["image_alt"] = "Illustration for: " + story.get("title", "news story")
+                story["image_credit"] = "THE 5IVE original illustration"
             else:
                 story["image_alt"] = story.get("image_alt") or story.get("title", "News image")
-                story["image_credit"] = story.get("image_credit") or story.get("source") or "Source image"
-                story["image_source"] = story.get("image_source") or story.get("url", "")
+
 
 def main():
     now = datetime.now(timezone.utc)
@@ -326,32 +357,18 @@ def main():
         except Exception as exc:
             print(f"Feed failed for {label}: {exc}")
             edition["categories"].append({"id": key, "label": label, "stories": [], "error": "Feed temporarily unavailable"})
-    # Prefer the image supplied by the feed, then a publisher Open Graph image.
-    # Keep a distinct local illustration for stories with missing or blocked images.
-    all_stories = [story for category in edition["categories"] for story in category.get("stories", [])]
-    add_article_images(all_stories)
-
-    # Enforce image URL uniqueness across the full edition. Duplicate feed/OG images
-    # are discarded, then each missing story gets its own headline-specific lookup.
+    # One image per story: a relevant free-licence photo if Commons has a clear match,
+    # otherwise a story-specific illustration. Never one image shared across stories.
+    for old in os.listdir("news-images") if os.path.isdir("news-images") else []:
+        if re.match(r"(business|tech|global|sports|entertainment)-(\d+|editorial)\.(jpg|svg)$", old):
+            os.remove(os.path.join("news-images", old))
     used_images = set()
-    for story in all_stories:
-        image = story.get("image", "")
-        if image and image.startswith(("http://", "https://")):
-            if image in used_images:
-                story["image"] = ""
-                story.pop("image_credit", None)
-                story.pop("image_license", None)
-                story.pop("image_source", None)
-            else:
-                used_images.add(image)
-
-    # Only use exact-headline Commons candidates. Never fill images by category.
-    # Candidate URLs are checked against all already assigned image URLs.
     for category in edition["categories"]:
         key = category.get("id", "global")
         for index, story in enumerate(category.get("stories") or []):
-            if not story.get("image"):
-                download_commons_image(story, key, index, used_images)
+            story["image"] = ""
+            _, _, hint = classify(story.get("title", ""), key)
+            download_commons_image(story, key, index, used_images, hint)
 
     add_story_illustrations(edition["categories"])
 

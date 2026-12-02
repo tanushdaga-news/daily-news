@@ -1,7 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="506" viewBox="0 0 360 202">
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4a250c"/><stop offset="1" stop-color="#ff963d"/></linearGradient><radialGradient id="r"><stop stop-color="#f6e7b5" stop-opacity=".45"/><stop offset="1" stop-color="#4a250c" stop-opacity="0"/></radialGradient></defs>
-<rect width="360" height="202" fill="url(#g)"/><circle cx="230" cy="64" r="100" fill="url(#r)"/><circle cx="310" cy="25" r="55" fill="#f6e7b5" opacity=".08"/><path d="M70 145 L120 68 L165 145 Z" fill="#ff963d"/><path d="M190 145 L240 54 L290 145 Z" fill="#f6e7b5" opacity=".8"/><circle cx="240" cy="82" r="19" fill="#4a250c" stroke="#f6e7b5" stroke-width="5"/>
-<path d="M0 166 Q100 145 180 170 T360 160 V202 H0Z" fill="#4a250c" opacity=".68"/>
-<text x="20" y="184" font-family="Arial,sans-serif" font-size="9" font-weight="700" letter-spacing="1.2" fill="#f6e7b5">THE 5IVE  /  SPORTS</text>
-<text x="20" y="198" font-family="Arial,sans-serif" font-size="6.5" fill="#ffffff" opacity=".85">Samaleswari SC Edge Real Kashmir In Thrilling Encounte</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="506" viewBox="0 0 360 202" role="img" aria-label="FOOTBALL illustration">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="hsl(4 75% 14%)"/><stop offset="1" stop-color="hsl(4 75% 26%)"/></linearGradient><radialGradient id="r"><stop stop-color="hsl(44 85% 72%)" stop-opacity=".4"/><stop offset="1" stop-color="hsl(4 75% 14%)" stop-opacity="0"/></radialGradient></defs>
+<rect width="360" height="202" fill="url(#g)"/><circle cx="240" cy="80" r="110" fill="url(#r)"/><circle cx="200" cy="48" r="1" fill="#fff" opacity=".35"/><circle cx="150" cy="108" r="2" fill="#fff" opacity=".35"/><circle cx="100" cy="38" r="3" fill="#fff" opacity=".35"/><circle cx="50" cy="98" r="1" fill="#fff" opacity=".35"/><circle cx="340" cy="28" r="2" fill="#fff" opacity=".35"/><circle cx="290" cy="88" r="3" fill="#fff" opacity=".35"/><circle cx="240" cy="18" r="1" fill="#fff" opacity=".35"/><circle cx="190" cy="78" r="2" fill="#fff" opacity=".35"/><circle cx="140" cy="8" r="3" fill="#fff" opacity=".35"/>
+<g transform="translate(18 -6) scale(.9)"><circle cx="180" cy="98" r="62" fill="#f7f4ed"/><path d="M180 66 l26 19 -10 31 h-32 l-10 -31z" fill="hsl(4 75% 14%)"/><path d="M180 36 v30 M206 85 l32 -10 M196 116 l20 28 M164 116 l-20 28 M154 85 l-32 -10" stroke="hsl(4 75% 14%)" stroke-width="4" fill="none"/></g>
+<rect x="0" y="150" width="360" height="52" fill="hsl(4 75% 14%)" opacity=".78"/>
+<text x="20" y="168" font-family="Arial,sans-serif" font-size="9" font-weight="700" letter-spacing="1.4" fill="hsl(44 85% 72%)">THE 5IVE  /  FOOTBALL</text>
+<text x="20" y="182" font-family="Arial,sans-serif" font-size="8" fill="#fff">Samaleswari SC Edge Real Kashmir In Thrilling</text>
+<text x="20" y="194" font-family="Arial,sans-serif" font-size="8" fill="#fff" opacity=".85">Encounter</text>
 </svg>
