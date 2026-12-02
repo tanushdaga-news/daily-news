@@ -511,13 +511,11 @@ body { background:radial-gradient(ellipse at 8% 0%,rgba(226,228,207,.36),transpa
     </div>
     <div class="pills" id="pills" aria-label="Edition and reading progress"></div>
   </div>
-  <section class="market-panel" aria-label="India market numbers">
-    <div class="market-head">
-      <div><p class="market-kicker">A QUICK PULSE</p><h2>India, in numbers<span>✳</span></h2></div>
-      <p>Five signals to set the scene<br>before you dive into the stories.</p>
-    </div>
-    <div class="strip" id="strip" aria-label="Key numbers"></div>
-    <p class="stripnote" id="stripnote"></p>
+  <section class="hot" id="hot" aria-label="Today's hot topic">
+    <div class="hot-bar"><span class="hot-badge"><i></i>BREAKING</span><span class="hot-ttl" id="hot-ttl">Today's hot topic</span>
+      <div class="hot-nav" role="group" aria-label="Browse the last three days"><button id="hot-prev" aria-label="Older day">&lsaquo;</button><span id="hot-dots"></span><button id="hot-next" aria-label="Newer day">&rsaquo;</button></div></div>
+    <div class="hot-body" id="hot-body"><p class="hot-load">Loading the day's top story…</p></div>
+    <div id="strip" hidden></div><p id="stripnote" hidden></p>
   </section>
   <div class="stale" id="stale" hidden></div>
 
@@ -2485,11 +2483,76 @@ entertainment: { label: "Entertainment news", short: "Entertainment", color: "va
     top.lastChild.innerHTML=a+a;cards.firstChild.innerHTML=b+b;
     document.querySelectorAll('.mx-ticker,.mx-marq').forEach(function(e){e.remove()});
     document.body.insertBefore(top,document.body.firstChild);
-    var strip=document.getElementById('strip');if(strip)strip.parentNode.insertBefore(cards,strip);
-    var h=document.querySelector('.market-head p:last-child');if(h)h.innerHTML='Live-style ticker of '+items.length+' signals<br>—hover to pause, tap to open.';
+    
+    
   }
   function load(){fetch('market-data.json?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){if(d&&d.items&&d.items.length)build(d.items)}).catch(function(){})}
   load();setInterval(load,10*60*1000);
+})();
+</script>
+<style id="hot-css">
+.hot{position:relative;margin:18px 0;border-radius:24px;overflow:hidden;color:#f4f7ef;background:radial-gradient(120% 140% at 0% 0%,#4a0f1f 0%,#1a1030 45%,#0a1a2a 100%);box-shadow:0 18px 50px #0006;border:1px solid #ffffff1f}
+.hot:before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,#ff3b5c33,#4b8cff22,#f3c96922,#ff3b5c33);animation:hotspin 22s linear infinite;filter:blur(40px)}
+@keyframes hotspin{to{transform:rotate(360deg)}}
+.hot>*{position:relative}
+.hot-bar{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid #ffffff1a;flex-wrap:wrap}
+.hot-badge{display:inline-flex;align-items:center;gap:7px;background:#ff2d55;color:#fff;font:800 11px system-ui;letter-spacing:1.4px;padding:6px 11px;border-radius:999px}
+.hot-badge i{width:8px;height:8px;border-radius:50%;background:#fff;animation:mxpulse 1.2s infinite}
+.hot-ttl{font:700 15px system-ui;letter-spacing:.3px;flex:1;min-width:150px}
+.hot-nav{display:flex;align-items:center;gap:8px}
+.hot-nav button{width:38px;height:38px;border-radius:50%;border:1px solid #ffffff40;background:#ffffff12;color:#fff;font:400 26px/1 system-ui;cursor:pointer;transition:transform .2s,background .2s}
+.hot-nav button:hover:not(:disabled){background:#ffffff30;transform:scale(1.12)}.hot-nav button:disabled{opacity:.3;cursor:default}
+#hot-dots{display:flex;gap:6px}#hot-dots i{width:8px;height:8px;border-radius:50%;background:#ffffff40;transition:.3s}#hot-dots i.on{width:22px;border-radius:6px;background:#ff2d55}
+.hot-body{padding:22px 22px 24px;animation:hotin .55s cubic-bezier(.2,.7,.2,1)}
+.hot-body.back{animation-name:hotinb}
+@keyframes hotin{from{opacity:0;transform:translateX(40px)}}@keyframes hotinb{from{opacity:0;transform:translateX(-40px)}}
+.hot-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.hot-chip{font:700 11px system-ui;letter-spacing:1.2px;padding:5px 10px;border-radius:999px;background:#ffffff1c;border:1px solid #ffffff2e}
+.hot-chip.st{background:#f3c969;color:#2b1d00;border-color:transparent}
+.hot h2{font:800 clamp(24px,4.4vw,40px)/1.1 Georgia,'Times New Roman',serif;margin:0 0 10px;letter-spacing:-.5px;color:#fff}
+.hot-sum{font:400 16px/1.55 system-ui;color:#dbe6ea;margin:0 0 18px;max-width:78ch}
+.hot ol{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:10px;counter-reset:p}
+.hot li{counter-increment:p;position:relative;padding:12px 14px 12px 52px;border-radius:14px;background:#ffffff0f;border:1px solid #ffffff17;font:400 14.5px/1.5 system-ui;color:#eef4f6;opacity:0;animation:hotli .5s forwards}
+.hot li:before{content:counter(p);position:absolute;left:12px;top:10px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#ff2d55;color:#fff;font:800 13px system-ui}
+@keyframes hotli{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.hot-sides{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.hot-sides div{padding:14px;border-radius:14px;border:1px solid #ffffff1f;font:400 13.5px/1.5 system-ui;color:#e6eef0}
+.hot-sides b{display:block;margin-bottom:6px;font:800 11px system-ui;letter-spacing:1.2px}
+.hot-sides .g{background:#1f7a5a33}.hot-sides .g b{color:#6fe0b3}.hot-sides .o{background:#4b8cff26}.hot-sides .o b{color:#8fc0ff}
+.hot-src{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font:600 12px system-ui;color:#9fb4bb}
+.hot-src a{color:#fff;text-decoration:none;padding:5px 10px;border-radius:999px;background:#ffffff18;border:1px solid #ffffff2a;transition:.2s}.hot-src a:hover{background:#ff2d55;border-color:transparent;transform:translateY(-2px)}
+.hot-foot{margin-top:12px;font:400 11.5px system-ui;color:#9fb4bb}
+@media(max-width:640px){.hot-sides{grid-template-columns:1fr}.hot-body{padding:18px 14px}}
+@media (prefers-reduced-motion:reduce){.hot:before,.hot-body,.hot li,.hot-badge i{animation:none!important}.hot li{opacity:1}}
+</style><script id="hot-js">
+(function(){
+  var days=[],ix=0,$=function(i){return document.getElementById(i)};
+  function istDay(off){var d=new Date(Date.now()+330*60000-off*864e5);return d.toISOString().slice(0,10)}
+  function rel(date){var n=Math.round((Date.parse(istDay(0))-Date.parse(date))/864e5);return n<=0?0:n}
+  var TTL=["Today's hot topic","Yesterday's hot topic","Day before yesterday"];
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+  function show(back){
+    var d=days[ix];if(!d)return;var n=rel(d.date);
+    $('hot-ttl').textContent=TTL[n]||new Date(d.date).toDateString();
+    $('hot-prev').disabled=ix>=days.length-1;$('hot-next').disabled=ix<=0;
+    var dots=$('hot-dots');dots.textContent='';days.forEach(function(_,k){var i=el('i',k===ix?'on':'');dots.appendChild(i)});
+    var b=$('hot-body');b.className='hot-body'+(back?' back':'');void b.offsetWidth;b.textContent='';
+    var m=el('div','hot-meta');m.appendChild(el('span','hot-chip',d.tag||'TOP STORY'));if(d.status)m.appendChild(el('span','hot-chip st',d.status));
+    m.appendChild(el('span','hot-chip',new Date(d.date+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})));
+    b.appendChild(m);b.appendChild(el('h2','',d.headline));if(d.summary)b.appendChild(el('p','hot-sum',d.summary));
+    if(d.points&&d.points.length){var ol=el('ol');d.points.forEach(function(p,k){var li=el('li','',p);li.style.animationDelay=(0.12*k+0.15)+'s';ol.appendChild(li)});b.appendChild(ol)}
+    if(d.sides){var sd=el('div','hot-sides'),g=el('div','g'),o=el('div','o');g.appendChild(el('b','','GOVERNMENT\'S CASE'));g.appendChild(document.createTextNode(d.sides.gov||''));o.appendChild(el('b','','OPPOSITION\'S CONCERNS'));o.appendChild(document.createTextNode(d.sides.opp||''));sd.appendChild(g);sd.appendChild(o);b.appendChild(sd)}
+    var sr=el('div','hot-src');sr.appendChild(el('span','','Read more:'));(d.sources||[]).forEach(function(s){var a=el('a','',s.n+' ↗');a.href=s.u;a.target='_blank';a.rel='noopener noreferrer';sr.appendChild(a)});b.appendChild(sr);
+    b.appendChild(el('p','hot-foot',(d.auto?'Auto-picked from headlines across approved outlets. ':'Checked against the linked outlets. ')+'Summaries are paraphrased; open the sources for full reports and for the latest status.'));
+  }
+  function go(step){var n=ix+step;if(n<0||n>=days.length)return;var back=step>0;ix=n;show(back)}
+  $('hot-prev').onclick=function(){go(1)};$('hot-next').onclick=function(){go(-1)};
+  var box=$('hot');box.tabIndex=0;box.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')go(1);if(e.key==='ArrowRight')go(-1)});
+  var sx=null;box.addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{passive:true});
+  box.addEventListener('touchend',function(e){if(sx==null)return;var dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50)go(dx>0?1:-1);sx=null});
+  fetch('hot-topics.json?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+    days=(j.days||[]).sort(function(a,b){return a.date<b.date?1:-1}).slice(0,3);if(!days.length)throw 0;show(false);
+  }).catch(function(){$('hot-body').innerHTML='<p class="hot-load">Today\'s hot topic is being prepared. Please check back shortly.</p>'});
 })();
 </script>
 </body></html>

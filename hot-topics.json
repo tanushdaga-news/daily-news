@@ -1,0 +1,63 @@
+{
+  "updated": "03 Dec 2026, 10:00 AM IST",
+  "note": "Hand-checked against the linked outlets. Entries marked pinned are never overwritten by the daily auto-picker.",
+  "days": [
+    {
+      "date": "2026-12-03", "pinned": true, "tag": "DELIMITATION BILL", "status": "VOTE DAY",
+      "headline": "Rajya Sabha votes on the delimitation and women's reservation package",
+      "summary": "Parliament's special sittings end today. The Rajya Sabha is due to vote on the Constitution (132nd Amendment) Bill, 2026, which the Lok Sabha passed on 1 December. No result had been reported when this card was last updated, so check the linked sources for the outcome.",
+      "points": [
+        "The package has three bills: the Constitution (132nd Amendment) Bill, the Delimitation (Second) Bill and the Union Territories Laws (Amendment) Second Bill, all introduced on 30 November.",
+        "It would raise the Lok Sabha's maximum strength from 550 to 850 (up to 815 from states, 35 from Union Territories), a uniform 50% rise, while freezing each state's share of seats until 2051.",
+        "A constitutional amendment needs a majority of the House's total membership and two-thirds of members present and voting. Reports put the need at about 163 votes in a full House of 244 MPs, but outlets differ on how many the NDA has.",
+        "If it passes, at least 14 of 28 state legislatures must ratify it before it goes to the President for assent."
+      ],
+      "sides": {
+        "gov": "Ministers say delimitation is needed to bring women's one-third reservation in by 2029, and that waiting for a fresh census would be too late. Government sources say no state's share of seats falls.",
+        "opp": "Opposition leaders question the basis for 850 seats and the use of 2011 Census figures, and raise concerns about SC/ST seats and the voice of southern states."
+      },
+      "sources": [
+        {"n": "PRS Legislative Research", "u": "https://prsindia.org/billtrack/prs-products/prs-bill-summary-1796023035"},
+        {"n": "Siasat", "u": "https://www.siasat.com/delimitation-bill-rajya-sabha-live-3591538/"},
+        {"n": "Sentinel Assam", "u": "https://www.sentinelassam.com/north-east-india-news/assam-news/constitution-132nd-amendment-bill-rajya-sabha-begins-16-hour-debate"},
+        {"n": "Business Standard", "u": "https://www.business-standard.com/politics/sixteen-opposition-mps-cross-voted-absented-or-abstained-voting-data-126120201372_1.html"},
+        {"n": "Deccan Chronicle", "u": "https://www.deccanchronicle.com/nation/current-affairs/delimitation-bill-50-seat-hike-scst-quotas-and-the-2011-census-row-2009280"}
+      ]
+    },
+    {
+      "date": "2026-12-02", "pinned": true, "tag": "DELIMITATION BILL", "status": "DEBATE",
+      "headline": "Rajya Sabha begins a 16-hour debate as BJD backs the amendment",
+      "summary": "The three bills were laid in the Rajya Sabha a day after the Lok Sabha cleared them. Debate began with 16 hours allotted, and the vote was set for Thursday.",
+      "points": [
+        "Finance Minister Nirmala Sitharaman backed the package, saying delimitation on the 2011 Census was needed because waiting for the new census would be too late for women's reservation before 2029.",
+        "Congress president Mallikarjun Kharge questioned the basis for raising the Lok Sabha to 850 seats.",
+        "The BJD announced its support for the amendment on Wednesday morning.",
+        "Official Lok Sabha voting data showed nine opposition MPs voted for the bill, six were absent and one abstained, triggering recriminations inside the INDIA bloc.",
+        "Reports differ on the NDA's Rajya Sabha strength: one puts it at 146, another cites BJP sources for 171."
+      ],
+      "sources": [
+        {"n": "Newsgram live blog", "u": "https://www.newsgram.com/parliament/2026/11/30/parliament-session-delimitation-bill-live"},
+        {"n": "ThePrint", "u": "https://theprint.in/politics/new-mps-unnatural-allies-how-numbers-stack-up-for-modi-govts-delimitation-bill-in-rajya-sabha/3115579/"},
+        {"n": "Business Standard", "u": "https://www.business-standard.com/politics/sixteen-opposition-mps-cross-voted-absented-or-abstained-voting-data-126120201372_1.html"},
+        {"n": "Siasat", "u": "https://www.siasat.com/delimitation-bill-rajya-sabha-live-3591538/"}
+      ]
+    },
+    {
+      "date": "2026-12-01", "pinned": true, "tag": "DELIMITATION BILL", "status": "PASSED LOK SABHA",
+      "headline": "Lok Sabha passes the delimitation amendment 363 to 166",
+      "summary": "The Constitution (132nd Amendment) Bill cleared the Lok Sabha with a two-thirds majority, months after an earlier version failed in April.",
+      "points": [
+        "363 members voted for the bill, 166 against, and one abstained, 10 more than the 353 needed.",
+        "The Delimitation (Second) Bill and the Union Territories Laws (Amendment) Second Bill passed by voice vote.",
+        "Around 10 opposition and independent MPs are believed to have voted for the bill against their parties' lines, prompting threats of action.",
+        "The earlier Constitution (131st Amendment) Bill was defeated in the Lok Sabha in April 2026."
+      ],
+      "sources": [
+        {"n": "ThePrint", "u": "https://theprint.in/politics/new-mps-unnatural-allies-how-numbers-stack-up-for-modi-govts-delimitation-bill-in-rajya-sabha/3115579/"},
+        {"n": "Siasat", "u": "https://www.siasat.com/opposition-mps-defy-whips-help-centre-pass-delimitation-bill-in-ls-3591648/"},
+        {"n": "ETV Bharat", "u": "https://www.etvbharat.com/en/bharat/delimitation-bill-next-test-in-rajya-sabha-as-nda-closes-in-on-two-third-majority-in-upper-house-enn26120105651"},
+        {"n": "Newsonair (AIR)", "u": "https://newsonair.gov.in/govt-to-introduce-constitution-amendment-delimitation-claims-support-of-over-two-thirds-majority-in-parliament/"}
+      ]
+    }
+  ]
+}
