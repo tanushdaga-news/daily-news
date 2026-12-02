@@ -124,7 +124,12 @@ TOPICS = [  # first match wins; patterns are wrapped in \b...\b when matched
     (r"formula 1|formula one|f1|grand prix|racing|motogp", "race", "MOTORSPORT", "racing car circuit"),
     (r"basketball|nba|wnba", "basket", "BASKETBALL", "basketball court"),
     (r"olympics?|medals?|trophy|cup|final|champions?|tournament|league", "trophy", "SPORT", "trophy cup"),
-    (r"films?|movies?|box office|trailer|bollywood|director|cinema|release|netflix|ott|series|web show", "clap", "FILM & TV", "cinema film projector"),
+    (r"breakup|break-up|dating|romance|relationship|girlfriend|boyfriend|married|marry|divorce|love|koffee with karan", "heart", "RELATIONSHIPS", "red heart"),
+    (r"box office|collection|clash|opening day|ticket\w*", "ticket", "BOX OFFICE", "cinema tickets"),
+    (r"filmmaker|director|retrospective|restorations?|festival|cannes|iffi|cinematograph\w*", "camera", "CINEMA", "film camera cinema"),
+    (r"ott|streaming|web series|web show|series|netflix|prime video|hotstar|jiocinema|zee5|sonyliv", "tv", "STREAMING", "television streaming"),
+    (r"interview|podcast|talk show|chat show|press meet", "mic", "INTERVIEW", "microphone studio"),
+    (r"films?|movies?|trailer|bollywood|cinema|release", "clap", "FILM & TV", "cinema film projector"),
     (r"songs?|albums?|music|concerts?|singer|band|tour", "music", "MUSIC", "concert stage lights"),
     (r"actor|actress|star|celebrity|wedding|awards?", "star", "CELEBRITY", "red carpet film premiere"),
 ]
@@ -194,8 +199,9 @@ def commons_images(search_term, limit=8):
         title = clean(page.get("title", "").replace("File:", ""))
         if not url or re.search(r"logo|map|flag|diagram|icon|screenshot|\.svg|\.pdf|\.tif", (title + url).lower()):
             continue
-        if (info.get("width") or 0) < 600 or (info.get("width") or 0) < (info.get("height") or 0):
-            continue  # want landscape photos that fit the card
+        w, h = info.get("width") or 0, info.get("height") or 0
+        if w < 500 or h < 350 or h > w * 1.8 or w > h * 3:
+            continue  # too small or too extreme in shape to crop well
         results.append({"url": url, "page": info.get("descriptionurl") or "", "title": title,
                         "credit": mv("Artist") or mv("Credit") or "Wikimedia Commons contributor",
                         "license": licence})
@@ -212,6 +218,7 @@ def download_commons_image(story, category, index, used_urls, hint):
     for query in commons_queries(story.get("title", ""), hint):
         try:
             results = commons_images(query)
+            print(f"[photo] {category}-{index + 1} query={query!r}: {len(results)} candidates")
         except Exception as exc:
             print("Photo lookup skipped for", category, index + 1, ":", str(exc)[:120])
             continue
@@ -233,6 +240,7 @@ def download_commons_image(story, category, index, used_urls, hint):
                               "image_license": result["license"], "image_source": result["page"],
                               "image_alt": result["title"] or story.get("title", "News image")})
                 used_urls.add(result["url"])
+                print(f"[photo] {category}-{index + 1} USING {result['title']!r}")
                 time.sleep(0.5)  # be polite to Commons
                 return True
             except Exception as exc:
@@ -270,6 +278,11 @@ def _icon(name, a, g, bg, s):
     "clap": f'<rect x="96" y="82" width="168" height="84" rx="8" fill="{a}"/><path d="M96 82 L116 40 L274 62 L264 82Z" fill="{g}"/>' + "".join(f'<path d="M{118+i*40} 44 l-14 36" stroke="{bg}" stroke-width="9"/>' for i in range(4)) + f'<path d="M156 104 L156 148 L196 126Z" fill="{g}"/>',
     "music": f'<path d="M150 150 V56 L238 36 V130" fill="none" stroke="{g}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="132" cy="152" rx="24" ry="18" fill="{a}"/><ellipse cx="220" cy="132" rx="24" ry="18" fill="{a}"/>',
     "star": f'<path d="M180 28 l20 46 50 5 -38 33 12 49 -44 -26 -44 26 12 -49 -38 -33 50 -5z" fill="{g}"/><path d="M92 40 l5 11 12 2 -9 8 3 12 -11 -6 -11 6 3 -12 -9 -8 12 -2z" fill="{a}"/><path d="M276 120 l5 11 12 2 -9 8 3 12 -11 -6 -11 6 3 -12 -9 -8 12 -2z" fill="{a}"/>',
+    "heart": f'<path d="M180 150 C90 92 112 40 150 50 C166 54 176 66 180 76 C184 66 194 54 210 50 C248 40 270 92 180 150Z" fill="{g}"/><path d="M176 62 L186 96 L170 110 L184 136" stroke="{bg}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+    "ticket": f'<path d="M80 62 H280 V86 a14 14 0 0 0 0 28 V138 H80 V114 a14 14 0 0 0 0 -28Z" fill="{a}"/><path d="M226 62 V138" stroke="{bg}" stroke-width="4" stroke-dasharray="7 6"/><path d="M130 100 l8 -16 8 16 -17 -10 18 0z" fill="{g}"/><path d="M110 118 h90 M110 100 h50" stroke="{g}" stroke-width="5" stroke-linecap="round" opacity=".8"/>',
+    "camera": f'<rect x="92" y="70" width="136" height="80" rx="12" fill="{a}"/><circle cx="130" cy="52" r="24" fill="{g}"/><circle cx="196" cy="52" r="24" fill="{g}" opacity=".85"/><path d="M228 98 L282 72 V148 L228 122Z" fill="{g}"/><circle cx="160" cy="110" r="22" fill="{bg}" stroke="{g}" stroke-width="5"/>',
+    "tv": f'<rect x="80" y="44" width="200" height="124" rx="14" fill="{a}"/><rect x="92" y="56" width="176" height="94" rx="6" fill="{bg}"/><path d="M162 80 V128 L206 104Z" fill="{g}"/><path d="M140 168 L128 182 M220 168 L232 182" stroke="{g}" stroke-width="6" stroke-linecap="round"/>',
+    "mic": f'<rect x="156" y="30" width="48" height="84" rx="24" fill="{g}"/><path d="M130 100 a50 50 0 0 0 100 0 M180 150 V176 M150 176 H210" stroke="{a}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M164 52 h32 M164 68 h32 M164 84 h32" stroke="{bg}" stroke-width="4" opacity=".5"/>',
     "globe": f'<circle cx="180" cy="98" r="66" fill="{a}" opacity=".3" stroke="{g}" stroke-width="5"/><ellipse cx="180" cy="98" rx="30" ry="66" fill="none" stroke="{g}" stroke-width="4"/><path d="M114 98 H246 M126 66 Q180 86 234 66 M126 130 Q180 110 234 130" fill="none" stroke="{g}" stroke-width="4"/>',
     }
     return P.get(name, P["globe"])
@@ -299,14 +312,10 @@ def illustration_svg(story, category, index):
         lines = [lines[0], lines[1].rstrip(" ,.;:") + "…"]
     line1, line2 = lines[0], (lines[1] if len(lines) > 1 else "")
     dots = "".join(f'<circle cx="{(seed*(k+3)*7)%340+10}" cy="{(seed*(k+5)*11)%130+8}" r="{1+(k%3)}" fill="#fff" opacity=".35"/>' for k in range(9))
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="900" height="506" viewBox="0 0 360 202" role="img" aria-label="{esc(label)} illustration">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="900" height="506" viewBox="0 0 360 202" role="img" aria-label="{esc(label)}: {esc(line1)}">
 <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="{bg}"/><stop offset="1" stop-color="hsl({hue} {sat}% 26%)"/></linearGradient><radialGradient id="r"><stop stop-color="{g}" stop-opacity=".4"/><stop offset="1" stop-color="{bg}" stop-opacity="0"/></radialGradient></defs>
-<rect width="360" height="202" fill="url(#g)"/><circle cx="{190 + seed % 80}" cy="80" r="110" fill="url(#r)"/>{dots}
-<g transform="translate(18 -6) scale(.9)">{_icon(icon, a, g, bg, seed)}</g>
-<rect x="0" y="150" width="360" height="52" fill="{bg}" opacity=".78"/>
-<text x="20" y="168" font-family="Arial,sans-serif" font-size="9" font-weight="700" letter-spacing="1.4" fill="{g}">THE 5IVE  /  {esc(label)}</text>
-<text x="20" y="182" font-family="Arial,sans-serif" font-size="8" fill="#fff">{esc(line1)}</text>
-<text x="20" y="194" font-family="Arial,sans-serif" font-size="8" fill="#fff" opacity=".85">{esc(line2)}</text>
+<rect width="360" height="202" fill="url(#g)"/><circle cx="{150 + seed % 60}" cy="92" r="110" fill="url(#r)"/>{dots}
+<g transform="translate(36 10) scale(.8)">{_icon(icon, a, g, bg, seed)}</g>
 </svg>'''
 
 
