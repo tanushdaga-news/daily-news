@@ -12,18 +12,24 @@ from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
 TICKERS = [
-    ("^BSESN", "Sensex", "Sensex"),
-    ("^NSEI", "Nifty 50", "Nifty 50"),
-    ("^NSEBANK", "Bank Nifty", "Bank Nifty"),
-    ("^CNXIT", "Nifty IT", "Nifty IT"),
-    ("^INDIAVIX", "India VIX", "India VIX"),
+    ("^BSESN", "Sensex", "Sensex"), ("^NSEI", "Nifty 50", "Nifty 50"), ("^NSEBANK", "Bank Nifty", "Bank Nifty"),
+    ("^CNXIT", "Nifty IT", "Nifty IT"), ("^INDIAVIX", "India VIX", "India VIX"),
+    ("RELIANCE.NS", "Reliance", "Reliance share price"), ("TCS.NS", "TCS", "TCS share price"),
+    ("HDFCBANK.NS", "HDFC Bank", "HDFC Bank share price"), ("INFY.NS", "Infosys", "Infosys share price"),
+    ("ICICIBANK.NS", "ICICI Bank", "ICICI Bank share price"), ("SBIN.NS", "SBI", "SBI share price"),
+    ("BHARTIARTL.NS", "Airtel", "Bharti Airtel share price"), ("ITC.NS", "ITC", "ITC share price"),
+    ("LT.NS", "L&T", "Larsen Toubro share price"), ("TATAMOTORS.NS", "Tata Motors", "Tata Motors share price"),
+    ("ADANIENT.NS", "Adani Ent.", "Adani Enterprises share price"),
+    ("GC=F", "Gold (USD)", "Gold price"), ("CL=F", "Crude Oil (USD)", "Crude oil price"),
+    ("INR=X", "USD/INR", "USD INR"), ("^GSPC", "S&P 500", "S&P 500"), ("^IXIC", "Nasdaq", "Nasdaq composite"),
+    ("^N225", "Nikkei 225", "Nikkei 225"), ("BTC-USD", "Bitcoin (USD)", "Bitcoin price"),
 ]
 OUT = "market-data.json"
 IST = ZoneInfo("Asia/Kolkata")
 
 def fetch_chart(ticker):
     symbol = urllib.parse.quote(ticker, safe="")
-    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?range=7d&interval=1d"
+    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?range=1mo&interval=1d"
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 THE5IVE-market-refresh/1.0"})
     with urllib.request.urlopen(req, timeout=20) as response:
         payload = json.loads(response.read().decode("utf-8"))
@@ -39,7 +45,7 @@ def fetch_chart(ticker):
         raise RuntimeError(f"Not enough daily closes for {ticker}")
     ts, close = points[-1]
     _, previous = points[-2]
-    return int(ts), float(close), float(previous)
+    return int(ts), float(close), float(previous), [round(float(c), 2) for _, c in points[-20:]]
 
 def main():
     now = datetime.now(IST)
@@ -48,7 +54,7 @@ def main():
     errors = []
     for ticker, label, query in TICKERS:
         try:
-            ts, close, previous = fetch_chart(ticker)
+            ts, close, previous, spark = fetch_chart(ticker)
             market_day = datetime.fromtimestamp(ts, IST).date()
             market_dates.append(market_day)
             change = (close / previous - 1) * 100 if previous else 0
@@ -58,6 +64,7 @@ def main():
                 "l": f"{label} · close {market_day.strftime('%d %b %Y')}",
                 "d": f"{change:+.2f}%",
                 "dir": direction,
+                "sp": spark,
                 "u": "https://www.google.com/search?q=" + urllib.parse.quote(query + " latest close")
             })
         except Exception as exc:

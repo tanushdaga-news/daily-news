@@ -2424,4 +2424,72 @@ entertainment: { label: "Entertainment news", short: "Entertainment", color: "va
   setInterval(function () { renderGreeting(); renderPills(); }, 60000);
 })();
 </script>
+
+<style id="motion-layer">
+.mx-progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:9999;background:linear-gradient(90deg,#14b88a,#4b8cff,#ed6bb9,#f3c969);box-shadow:0 0 12px #4b8cff99}
+.mx-ticker{position:sticky;top:0;z-index:900;overflow:hidden;background:#0a1418;border-bottom:1px solid #26404a;white-space:nowrap}
+.mx-ticker:before,.mx-ticker:after,.mx-marq:before,.mx-marq:after{content:"";position:absolute;top:0;bottom:0;width:48px;z-index:2;pointer-events:none}
+.mx-ticker:before{left:0;background:linear-gradient(90deg,#0a1418,transparent)}.mx-ticker:after{right:0;background:linear-gradient(-90deg,#0a1418,transparent)}
+.mx-track{display:inline-flex;animation:mxscroll var(--dur,80s) linear infinite;will-change:transform}
+.mx-ticker:hover .mx-track,.mx-marq:hover .mx-track{animation-play-state:paused}
+@keyframes mxscroll{to{transform:translateX(-50%)}}
+.mx-i{display:inline-flex;align-items:center;gap:8px;padding:9px 20px;color:#e8f0f2;font:600 13px/1 system-ui,sans-serif;text-decoration:none;border-right:1px solid #1d323b}
+.mx-i small{color:#93a8af;font-weight:500}.mx-i .up{color:#3ddc97}.mx-i .down{color:#ff6b6b}
+.mx-i .up:before{content:"▲ ";font-size:9px;animation:mxblink 1.6s infinite}.mx-i .down:before{content:"▼ ";font-size:9px;animation:mxblink 1.6s infinite}
+@keyframes mxblink{50%{opacity:.25}}
+.mx-live{position:absolute;left:0;top:0;bottom:0;z-index:3;display:flex;align-items:center;gap:6px;padding:0 12px;background:#0a1418;font:800 11px system-ui;letter-spacing:1px;color:#ff6b6b}
+.mx-live i{width:8px;height:8px;border-radius:50%;background:#ff4d4d;animation:mxpulse 1.4s infinite}
+@keyframes mxpulse{0%{box-shadow:0 0 0 0 #ff4d4daa}100%{box-shadow:0 0 0 10px #ff4d4d00}}
+#strip{display:none!important}
+.mx-marq{position:relative;overflow:hidden;margin:6px 0 4px;white-space:nowrap}
+.mx-marq:before{left:0;background:linear-gradient(90deg,var(--surface,#15262e),transparent)}.mx-marq:after{right:0;background:linear-gradient(-90deg,var(--surface,#15262e),transparent)}
+.mx-card{display:inline-flex;flex-direction:column;gap:4px;min-width:176px;margin:6px 8px 6px 0;padding:12px 14px;border:1px solid var(--line,#26404a);border-radius:14px;background:var(--bg,#0e1a20);color:var(--fg);text-decoration:none;transition:transform .25s,box-shadow .25s}
+.mx-card:hover{transform:translateY(-4px) scale(1.03);box-shadow:0 10px 26px #0006}
+.mx-card b{font:700 19px/1.1 system-ui}.mx-card small{color:var(--muted);font-size:11px}.mx-card .up{color:#3ddc97}.mx-card .down{color:#ff6b6b}.mx-card span{font:700 12px system-ui}
+.mx-card svg{width:100%;height:30px;margin-top:2px}
+#greeting{background:linear-gradient(100deg,#f4f7ef 25%,#8fd3ff 42%,#ff9bd2 56%,#f4f7ef 75%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:mxshine 7s ease-in-out infinite}
+@keyframes mxshine{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+.hero .blob{animation:mxfloat 14s ease-in-out infinite alternate}.hero .b2{animation-duration:19s;animation-delay:-5s}.hero .b3{animation-duration:23s;animation-delay:-9s}
+@keyframes mxfloat{to{transform:translate(50px,-40px) scale(1.18)}}
+.hero-ticket{animation:mxbob 6s ease-in-out infinite}@keyframes mxbob{50%{transform:translateY(-8px) rotate(.6deg)}}
+.mx-rev{opacity:0;transform:translateY(34px) scale(.98);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}.mx-rev.in{opacity:1;transform:none}
+.card .art{overflow:hidden}.card:hover{transform:translateY(-4px);transition:transform .3s}
+@media (prefers-reduced-motion:reduce){.mx-track,#greeting,.hero .blob,.hero-ticket,.mx-live i{animation:none!important}.mx-rev{opacity:1;transform:none}}
+</style>
+<script id="motion-layer-js">
+(function(){
+  var reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  // scroll progress bar
+  var bar=document.createElement('div');bar.className='mx-progress';document.body.appendChild(bar);
+  addEventListener('scroll',function(){var h=document.documentElement;bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight||1)*100)+'%'},{passive:true});
+  // scroll-reveal for story cards (cards are re-rendered, so observe the DOM)
+  var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.08}):null;
+  function reveal(){document.querySelectorAll('.card:not(.mx-rev),.market-panel:not(.mx-rev)').forEach(function(c){c.classList.add('mx-rev');io?io.observe(c):c.classList.add('in')})}
+  new MutationObserver(reveal).observe(document.body,{childList:true,subtree:true});reveal();
+  // count-up for the big "05" in the hero ticket
+  var n=document.querySelector('.ticket-number');
+  if(n&&!reduce){var t=n.firstChild;if(t&&t.nodeType===3){var end=parseInt(t.nodeValue,10)||5,s0=performance.now();(function f(now){var p=Math.min((now-s0)/1200,1);t.nodeValue=String(Math.round(end*p)).padStart(2,'0');if(p<1)requestAnimationFrame(f)})(s0)}}
+  // many-strip market ticker + sparkline cards
+  function spark(a,up){if(!a||a.length<2)return'';var mn=Math.min.apply(0,a),mx=Math.max.apply(0,a),r=mx-mn||1,pts=a.map(function(v,i){return(i/(a.length-1)*100).toFixed(1)+','+(28-(v-mn)/r*26).toFixed(1)}).join(' ');var c=up?'#3ddc97':'#ff6b6b';return'<svg viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="'+pts+'" fill="none" stroke="'+c+'" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>'}
+  function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function name(l){return String(l).split(' · ')[0]}
+  function build(items){
+    var top=document.createElement('div');top.className='mx-ticker';
+    top.innerHTML='<div class="mx-live"><i></i>MARKETS</div><div class="mx-track" style="padding-left:110px;--dur:'+Math.max(40,items.length*5)+'s"></div>';
+    var cards=document.createElement('div');cards.className='mx-marq';
+    cards.innerHTML='<div class="mx-track" style="--dur:'+Math.max(50,items.length*7)+'s"></div>';
+    var a='',b='';
+    items.forEach(function(it){var d=it.dir||'';
+      a+='<a class="mx-i" href="'+esc(it.u)+'" target="_blank" rel="noopener noreferrer">'+esc(name(it.l))+' <b>'+esc(it.n)+'</b> <span class="'+d+'">'+esc(it.d)+'</span></a>';
+      b+='<a class="mx-card" href="'+esc(it.u)+'" target="_blank" rel="noopener noreferrer"><small>'+esc(name(it.l))+'</small><b>'+esc(it.n)+'</b><span class="'+d+'">'+esc(it.d)+'</span>'+spark(it.sp,d!=='down')+'</a>'});
+    top.lastChild.innerHTML=a+a;cards.firstChild.innerHTML=b+b;
+    document.querySelectorAll('.mx-ticker,.mx-marq').forEach(function(e){e.remove()});
+    document.body.insertBefore(top,document.body.firstChild);
+    var strip=document.getElementById('strip');if(strip)strip.parentNode.insertBefore(cards,strip);
+    var h=document.querySelector('.market-head p:last-child');if(h)h.innerHTML='Live-style ticker of '+items.length+' signals<br>—hover to pause, tap to open.';
+  }
+  function load(){fetch('market-data.json?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){if(d&&d.items&&d.items.length)build(d.items)}).catch(function(){})}
+  load();setInterval(load,10*60*1000);
+})();
+</script>
 </body></html>
