@@ -1,22 +1,21 @@
-name: Refresh daily news edition
+name: Refresh market strip
 
 on:
   schedule:
-    # 06:00 IST daily = 00:30 UTC. GitHub may start scheduled jobs late.
-    - cron: "30 0 * * *"
+    # 15:45 India time, Monday to Friday; GitHub may start scheduled jobs late.
+    - cron: "15 10 * * 1-5"
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: daily-news-refresh
+  group: market-strip-refresh
   cancel-in-progress: false
 
 jobs:
-  refresh-news:
+  update-market-data:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -24,18 +23,16 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Fetch fresh RSS headlines
-        run: python scripts/update_fresh_news.py
-      - name: Pick today's hot topic
-        run: python scripts/update_hot_topic.py
-      - name: Commit fresh news feed
+      - name: Fetch latest daily market candles
+        run: python scripts/update_market_data.py
+      - name: Commit updated market strip data
         run: |
-          if [ -z "$(git status --porcelain -- fresh-news.json news-images/ hot-topics.json)" ]; then
-            echo "Fresh news feed unchanged; no commit needed."
+          if git diff --quiet -- market-data.json; then
+            echo "Market data unchanged; no commit needed."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -m "Refresh daily RSS news edition"
+          git add market-data.json
+          git commit -m "Refresh end-of-day market strip"
           git push
