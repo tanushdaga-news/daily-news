@@ -1,0 +1,291 @@
+[
+ {
+  "n": "Delhi",
+  "s": "Delhi",
+  "a": [
+   "new delhi",
+   "ncr",
+   "delhi ncr"
+  ]
+ },
+ {
+  "n": "Mumbai",
+  "s": "Maharashtra",
+  "a": [
+   "bombay"
+  ]
+ },
+ {
+  "n": "Kolkata",
+  "s": "West Bengal",
+  "a": [
+   "calcutta"
+  ]
+ },
+ {
+  "n": "Chennai",
+  "s": "Tamil Nadu",
+  "a": [
+   "madras"
+  ]
+ },
+ {
+  "n": "Bengaluru",
+  "s": "Karnataka",
+  "a": [
+   "bangalore",
+   "bengalooru"
+  ]
+ },
+ {
+  "n": "Hyderabad",
+  "s": "Telangana",
+  "a": [
+   "secunderabad"
+  ]
+ },
+ {
+  "n": "Pune",
+  "s": "Maharashtra",
+  "a": [
+   "poona"
+  ]
+ },
+ {
+  "n": "Ahmedabad",
+  "s": "Gujarat",
+  "a": []
+ },
+ {
+  "n": "Jaipur",
+  "s": "Rajasthan",
+  "a": []
+ },
+ {
+  "n": "Lucknow",
+  "s": "Uttar Pradesh",
+  "a": []
+ },
+ {
+  "n": "Kanpur",
+  "s": "Uttar Pradesh",
+  "a": []
+ },
+ {
+  "n": "Nagpur",
+  "s": "Maharashtra",
+  "a": []
+ },
+ {
+  "n": "Indore",
+  "s": "Madhya Pradesh",
+  "a": []
+ },
+ {
+  "n": "Bhopal",
+  "s": "Madhya Pradesh",
+  "a": []
+ },
+ {
+  "n": "Patna",
+  "s": "Bihar",
+  "a": []
+ },
+ {
+  "n": "Ranchi",
+  "s": "Jharkhand",
+  "a": []
+ },
+ {
+  "n": "Bhubaneswar",
+  "s": "Odisha",
+  "a": []
+ },
+ {
+  "n": "Guwahati",
+  "s": "Assam",
+  "a": [
+   "gauhati"
+  ]
+ },
+ {
+  "n": "Chandigarh",
+  "s": "Chandigarh",
+  "a": []
+ },
+ {
+  "n": "Amritsar",
+  "s": "Punjab",
+  "a": []
+ },
+ {
+  "n": "Ludhiana",
+  "s": "Punjab",
+  "a": []
+ },
+ {
+  "n": "Surat",
+  "s": "Gujarat",
+  "a": []
+ },
+ {
+  "n": "Vadodara",
+  "s": "Gujarat",
+  "a": [
+   "baroda"
+  ]
+ },
+ {
+  "n": "Visakhapatnam",
+  "s": "Andhra Pradesh",
+  "a": [
+   "vizag",
+   "vishakhapatnam"
+  ]
+ },
+ {
+  "n": "Vijayawada",
+  "s": "Andhra Pradesh",
+  "a": []
+ },
+ {
+  "n": "Coimbatore",
+  "s": "Tamil Nadu",
+  "a": [
+   "kovai"
+  ]
+ },
+ {
+  "n": "Madurai",
+  "s": "Tamil Nadu",
+  "a": []
+ },
+ {
+  "n": "Kochi",
+  "s": "Kerala",
+  "a": [
+   "cochin",
+   "ernakulam"
+  ]
+ },
+ {
+  "n": "Thiruvananthapuram",
+  "s": "Kerala",
+  "a": [
+   "trivandrum"
+  ]
+ },
+ {
+  "n": "Kozhikode",
+  "s": "Kerala",
+  "a": [
+   "calicut"
+  ]
+ },
+ {
+  "n": "Mysuru",
+  "s": "Karnataka",
+  "a": [
+   "mysore"
+  ]
+ },
+ {
+  "n": "Mangaluru",
+  "s": "Karnataka",
+  "a": [
+   "mangalore"
+  ]
+ },
+ {
+  "n": "Noida",
+  "s": "Uttar Pradesh",
+  "a": [
+   "greater noida"
+  ]
+ },
+ {
+  "n": "Gurugram",
+  "s": "Haryana",
+  "a": [
+   "gurgaon"
+  ]
+ },
+ {
+  "n": "Ghaziabad",
+  "s": "Uttar Pradesh",
+  "a": []
+ },
+ {
+  "n": "Varanasi",
+  "s": "Uttar Pradesh",
+  "a": [
+   "banaras",
+   "benares"
+  ]
+ },
+ {
+  "n": "Agra",
+  "s": "Uttar Pradesh",
+  "a": []
+ },
+ {
+  "n": "Dehradun",
+  "s": "Uttarakhand",
+  "a": []
+ },
+ {
+  "n": "Raipur",
+  "s": "Chhattisgarh",
+  "a": []
+ },
+ {
+  "n": "Jodhpur",
+  "s": "Rajasthan",
+  "a": []
+ },
+ {
+  "n": "Srinagar",
+  "s": "Jammu and Kashmir",
+  "a": []
+ },
+ {
+  "n": "Jammu",
+  "s": "Jammu and Kashmir",
+  "a": []
+ },
+ {
+  "n": "Shillong",
+  "s": "Meghalaya",
+  "a": []
+ },
+ {
+  "n": "Panaji",
+  "s": "Goa",
+  "a": [
+   "goa",
+   "panjim"
+  ]
+ },
+ {
+  "n": "Siliguri",
+  "s": "West Bengal",
+  "a": []
+ },
+ {
+  "n": "Thane",
+  "s": "Maharashtra",
+  "a": []
+ },
+ {
+  "n": "Nashik",
+  "s": "Maharashtra",
+  "a": [
+   "nasik"
+  ]
+ },
+ {
+  "n": "Jamshedpur",
+  "s": "Jharkhand",
+  "a": []
+ }
+]

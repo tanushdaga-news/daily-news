@@ -1,4 +1,29 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><title>THE 5IVE — News in 5</title>
+<!doctype html><html lang="en"><head><script>try{if(!localStorage.getItem('the5ive-user'))document.documentElement.classList.add('gate-on')}catch(e){document.documentElement.classList.add('gate-on')}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div id="gate" role="dialog" aria-modal="true" aria-labelledby="g-title">
+ <div class="g-left"><div class="g-orb o1"></div><div class="g-orb o2"></div><div class="g-orb o3"></div>
+  <form class="g-card" id="g-form" novalidate>
+   <div class="g-logo"><span>5.</span>THE 5IVE</div>
+   <h1 id="g-title">Create your account</h1>
+   <p class="g-sub" id="g-sub">Your daily briefing, plus the top 5 stories from your own city.</p>
+   <div class="g-tabs" role="tablist"><button type="button" id="gt-up" class="on" role="tab">Sign up</button><button type="button" id="gt-in" role="tab">Log in</button></div>
+   <label class="g-f" id="gf-name"><span>NAME</span><input id="g-name" type="text" autocomplete="name" placeholder="Your full name" maxlength="60"></label>
+   <label class="g-f" id="gf-city"><span>CITY</span><input id="g-city" list="g-cities" type="text" autocomplete="off" placeholder="Start typing: Kolkata, Bengaluru, Pune…" maxlength="50"><datalist id="g-cities"></datalist></label>
+   <label class="g-f"><span>EMAIL</span><input id="g-email" type="email" autocomplete="email" placeholder="you@example.com"></label>
+   <p class="g-err" id="g-err" role="alert"></p>
+   <button class="g-go" id="g-go" type="submit"><span id="g-gotxt">Create my account</span><i>&rarr;</i></button>
+   <p class="g-fine">&#128274; Saved only on this device. No password needed, and nothing is sent to a server.</p>
+  </form></div>
+ <div class="g-right" aria-hidden="true">
+  <div class="b-blob b1"></div><div class="b-blob b2"></div><div class="b-blob b3"></div><div class="b-grid"></div>
+  <div class="b-center">
+   <div class="b-rings"><i></i><i></i><i></i><div class="b-five">5<span>.</span></div></div>
+   <div class="b-word">THE 5IVE</div>
+   <div class="b-tag">News in 5 &middot; <span class="b-cycle"><b>Business</b><b>Tech</b><b>Global</b><b>Sports</b><b>Entertainment</b><b>Your City</b></span></div>
+   <div class="b-stats"><div><strong>5</strong><small>categories</small></div><div><strong>25+</strong><small>daily stories</small></div><div><strong>1</strong><small>city that&rsquo;s yours</small></div></div>
+  </div>
+  <span class="b-chip c1">&#128200; Business</span><span class="b-chip c2">&#128187; Tech</span><span class="b-chip c3">&#127757; Global</span><span class="b-chip c4">&#127942; Sports</span><span class="b-chip c5">&#127916; Entertainment</span><span class="b-chip c6">&#128205; Your city</span>
+  <div class="b-band"><div class="b-bandtrack"><span>NEWS IN 5 &#10022; YOUR CITY &#10022; YOUR WORLD &#10022; BUSINESS &#10022; TECH &#10022; SPORTS &#10022; ENTERTAINMENT &#10022; </span><span>NEWS IN 5 &#10022; YOUR CITY &#10022; YOUR WORLD &#10022; BUSINESS &#10022; TECH &#10022; SPORTS &#10022; ENTERTAINMENT &#10022; </span></div></div>
+ </div>
+</div><title>THE 5IVE — News in 5</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap');
@@ -1698,7 +1723,7 @@ entertainment: { label: "Entertainment news", short: "Entertainment", color: "va
   }
   function renderTabs() {
     var box = $('tabs'), cur = $('topic').value; box.textContent = '';
-    var ic = { business: '📈', tech: '💻', global: '🌍', sports: '🏆', entertainment: '🎬' };
+    var ic = { business: '📈', tech: '💻', global: '🌍', sports: '🏆', entertainment: '🎬', city: '📍' };
     topicKeys().forEach(function (k) {
       var b = h('button', { class: 'tabbtn', type: 'button', 'aria-pressed': String(view === 'news' && k === cur), style: '--cat:' + NEWS[k].color }, [h('span', { class: 'ic', text: ic[k] || '📰' }), (NEWS[k].short || NEWS[k].label.replace(' news', '')), h('small', { text: NEWS[k].stories.length + ' stories' })]);
       b.addEventListener('click', function () { view = 'news'; $('topic').value = k; lsSet('nd2-topic', k); renderNews(); });
@@ -1715,7 +1740,7 @@ entertainment: { label: "Entertainment news", short: "Entertainment", color: "va
     var box = $('cats'); box.textContent = '';
     box.appendChild(h('h2', { text: 'Your categories' }));
     var row = h('div', { class: 'row', role: 'group', 'aria-label': 'Choose your categories' });
-    var ic = { business: '📈', tech: '💻', global: '🌍', sports: '🏆', entertainment: '🎬' };
+    var ic = { business: '📈', tech: '💻', global: '🌍', sports: '🏆', entertainment: '🎬', city: '📍' };
     allKeys().forEach(function (k) {
       var on = active.indexOf(k) > -1;
       var b = h('button', { class: 'catbtn', type: 'button', 'aria-pressed': String(on), style: '--cat:' + NEWS[k].color, text: (on ? '✓ ' : '') + (ic[k] || '') + ' ' + (NEWS[k].short || NEWS[k].label.replace(' news', '')) });
@@ -2415,6 +2440,96 @@ entertainment: { label: "Entertainment news", short: "Entertainment", color: "va
         status.textContent = 'The RSS edition has not been published yet or is temporarily unavailable. The existing edition below remains available.';
       });
   }
+  // ---------- City news: personalised by the city entered at sign-up ----------
+  var CITYLIST = [], cityLabel = '', cityRes;
+  var cityReady = new Promise(function (r) { cityRes = r; });
+  function cnorm(x) { return String(x || '').toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function cslug(x) { return cnorm(x).replace(/ /g, '-'); }
+  function cnames(c) { return [c.n].concat(c.a || []).map(cnorm); }
+  function resolveCity(raw) {
+    var n = cnorm(raw), i; if (!n) return null;
+    for (i = 0; i < CITYLIST.length; i++) { if (cnames(CITYLIST[i]).indexOf(n) > -1) return CITYLIST[i]; }
+    for (i = 0; i < CITYLIST.length; i++) { if (n.length >= 4 && cnames(CITYLIST[i]).some(function (x) { return x.indexOf(n) === 0 || n.indexOf(x) === 0; })) return CITYLIST[i]; }
+    return null;
+  }
+  function cityStories(list, label) {
+    var options = list.map(function (x) { return x.title; });
+    return list.slice(0, 5).map(function (story, index) {
+      var pub = story.published ? new Date(story.published) : null;
+      var dateLabel = pub && !isNaN(pub.getTime()) ? pub.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : 'Latest local headline';
+      var quizOptions = [story.title].concat(options.filter(function (t) { return t !== story.title; }).slice(0, 3));
+      return {
+        id: 'rss-city-' + cslug(label) + '-' + index + '-' + String(story.published || '').replace(/[^0-9]/g, '').slice(0, 12),
+        level: 'Medium', date: dateLabel, tag: label + ' · LOCAL',
+        title: story.title || 'Local news', image: story.image || 'news-images/city-local.svg',
+        image_alt: story.image_alt || story.title || 'Local news', image_credit: story.image_credit || 'THE 5IVE original illustration', image_license: '', image_source: '',
+        summary: story.summary || 'Open the original report for the full story.', nums: [],
+        what: [story.summary || 'Open the source link for the full report.', 'This is a local headline for ' + label + ' from a public news RSS feed.'],
+        why: 'Local stories shape daily life in your city. Read the linked report for the full context.',
+        india: 'This card was chosen because of the city you entered. It adds no unverified figures or claims.',
+        sources: [{ n: story.source || 'Original report', u: story.url || 'https://news.google.com/' }],
+        q: story.title || 'local news',
+        art: { type: 'hbars', title: 'Local headline · no figures inferred', max: 1, rows: [{ l: 'Source', v: 0, t: 'RSS feed', textOnly: true }] },
+        quiz: { q: 'Which headline appeared in your ' + label + ' feed?', o: quizOptions, a: 0, e: 'This question checks the headline only; open the source for the full report.' }
+      };
+    });
+  }
+  function openCityTab() { view = 'news'; $('topic').value = 'city'; lsSet('nd2-topic', 'city'); renderNews(); var l = $('list'); if (l && l.scrollIntoView) l.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  function renderTeaser(note) {
+    var box = document.getElementById('city-teaser');
+    if (!box) { box = document.createElement('section'); box.id = 'city-teaser'; var hot = document.getElementById('hot'); if (!hot) return; hot.parentNode.insertBefore(box, hot.nextSibling); }
+    box.textContent = '';
+    if (!cityLabel) { box.hidden = true; return; }
+    box.hidden = false;
+    var go = h('button', { class: 'ct-open', type: 'button', text: 'Open ' + cityLabel + ' feed →' });
+    go.addEventListener('click', openCityTab);
+    box.appendChild(h('div', { class: 'ct-head' }, [h('span', { class: 'ct-pin', text: '📍' }), h('div', { class: 'ct-ttl' }, [h('small', { text: 'NEAR YOU' }), h('b', { text: cityLabel + ': top local stories' })]), NEWS.city ? go : '']));
+    if (!NEWS.city) { box.appendChild(h('p', { class: 'ct-note', text: note || 'Looking for local headlines…' })); return; }
+    var wrap = h('div', { class: 'ct-list' });
+    NEWS.city.stories.forEach(function (st, i) {
+      var row = h('button', { class: 'ct-row', type: 'button' }, [h('span', { class: 'ct-n', text: String(i + 1) }), h('span', { class: 'ct-t', text: st.title }), h('em', { text: (st.sources[0] && st.sources[0].n) || '' })]);
+      row.addEventListener('click', openCityTab); wrap.appendChild(row);
+    });
+    box.appendChild(wrap);
+  }
+  function showCity(label, stories) {
+    cityLabel = label;
+    NEWS.city = { label: label + ' news', short: label, color: '#e0701a', stories: cityStories(stories, label) };
+    if (active.indexOf('city') < 0) active.push('city');
+    renderNews(); renderPills(); renderTeaser();
+  }
+  function noCity(label, note) {
+    delete NEWS.city; var i = active.indexOf('city'); if (i > -1) active.splice(i, 1);
+    if (!NEWS[$('topic').value]) $('topic').value = topicKeys()[0];
+    cityLabel = label || ''; renderNews(); renderPills(); renderTeaser(note);
+  }
+  function liveCity(raw, label) {
+    var rss = 'https://news.google.com/rss/search?q=' + encodeURIComponent('"' + raw + '" when:2d') + '&hl=en-IN&gl=IN&ceid=IN:en';
+    fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(rss)).then(function (r) { return r.json(); }).then(function (j) {
+      var items = (j.items || []).slice(0, 5).map(function (it) {
+        var t = String(it.title || ''), m = t.match(/^(.*) - ([^-]+)$/);
+        return { title: m ? m[1] : t, source: m ? m[2] : 'Google News', url: it.link, published: it.pubDate ? String(it.pubDate).replace(' ', 'T') + 'Z' : '', summary: m ? m[1] : t };
+      });
+      if (items.length) showCity(label, items); else noCity(label, 'We couldn’t find local headlines for ' + label + ' right now. Try a nearby big city.');
+    }).catch(function () { noCity(label, 'Local headlines for ' + label + ' aren’t available right now. Please try again later.'); });
+  }
+  function loadCity(raw) {
+    raw = String(raw || '').trim(); if (!raw) return;
+    var c = resolveCity(raw), key = cslug(c ? c.n : raw), label = c ? c.n : raw.replace(/\b\w/g, function (m) { return m.toUpperCase(); });
+    cityLabel = label; renderTeaser('Looking for local headlines…');
+    fetch('city-news.json?ts=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+      var e = d && d.cities && d.cities[key];
+      if (e && e.stories && e.stories.length) showCity(e.name || label, e.stories); else liveCity(raw, label);
+    }).catch(function () { liveCity(raw, label); });
+  }
+  fetch('cities.json').then(function (r) { return r.json(); }).then(function (l) { CITYLIST = l; cityRes(l); })
+    .catch(function () { CITYLIST = [{ n: 'Delhi', s: 'Delhi', a: [] }, { n: 'Mumbai', s: 'Maharashtra', a: ['bombay'] }, { n: 'Kolkata', s: 'West Bengal', a: ['calcutta'] }, { n: 'Chennai', s: 'Tamil Nadu', a: ['madras'] }, { n: 'Bengaluru', s: 'Karnataka', a: ['bangalore'] }, { n: 'Hyderabad', s: 'Telangana', a: [] }, { n: 'Pune', s: 'Maharashtra', a: [] }]; cityRes(CITYLIST); });
+  window.THE5IVE = {
+    ready: cityReady, resolve: resolveCity, setCity: loadCity,
+    clearCity: function () { noCity('', ''); },
+    setName: function (n) { if ($('name')) { $('name').value = n; lsSet('nd2-name', n); renderGreeting(); } }
+  };
+
   loadFreshRSS();
 
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePopup(); });
@@ -2555,6 +2670,102 @@ entertainment: { label: "Entertainment news", short: "Entertainment", color: "va
   fetch('hot-topics.json?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
     days=(j.days||[]).sort(function(a,b){return a.date<b.date?1:-1}).slice(0,3);if(!days.length)throw 0;show(false);
   }).catch(function(){$('hot-body').innerHTML='<p class="hot-load">Today\'s hot topic is being prepared. Please check back shortly.</p>'});
+})();
+</script>
+<style id="gate-css">
+html.gate-on{overflow:hidden}
+#gate{position:fixed;inset:0;z-index:10000;display:none;grid-template-columns:1fr 1fr;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;transition:opacity .6s,transform .6s}
+html.gate-on #gate{display:grid}#gate.out{opacity:0;transform:scale(1.04);pointer-events:none}
+.g-left{position:relative;display:flex;align-items:center;justify-content:center;padding:28px;overflow:auto;background:linear-gradient(135deg,#fff7e6,#e6f7ee,#e4ecff,#fdeaf3);background-size:300% 300%;animation:gbg 16s ease infinite}
+@keyframes gbg{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
+.g-orb{position:absolute;border-radius:50%;filter:blur(50px);opacity:.55;animation:gfloat 12s ease-in-out infinite alternate}
+.g-orb.o1{width:260px;height:260px;background:#ffd08a;top:-60px;left:-60px}.g-orb.o2{width:300px;height:300px;background:#9be5c7;bottom:-90px;right:-40px;animation-delay:-4s}.g-orb.o3{width:200px;height:200px;background:#b8c8ff;top:40%;left:55%;animation-delay:-8s}
+@keyframes gfloat{to{transform:translate(40px,-30px) scale(1.15)}}
+.g-card{position:relative;width:min(430px,100%);padding:30px 28px 24px;border-radius:26px;background:#ffffffd9;backdrop-filter:blur(14px);box-shadow:0 24px 70px #1a2a4a26,0 0 0 1px #ffffffaa inset;animation:gcard .8s cubic-bezier(.2,.8,.2,1)}
+@keyframes gcard{from{opacity:0;transform:translateY(26px) scale(.97)}}
+.g-logo{display:inline-flex;align-items:center;gap:9px;font:800 12px system-ui;letter-spacing:2px;color:#12302c;margin-bottom:12px}.g-logo span{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#c6e86a,#6fe0b3);color:#0b2b25;font:800 15px Georgia,serif;letter-spacing:0}
+.g-card h1{margin:0 0 4px;font:800 28px/1.1 Georgia,'Times New Roman',serif;color:#12212b;letter-spacing:-.4px}
+.g-sub{margin:0 0 16px;font:400 13.5px/1.45 system-ui;color:#4d6068}
+.g-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:#e9efee;margin-bottom:14px}
+.g-tabs button{border:0;padding:8px;border-radius:9px;background:transparent;font:700 13px system-ui;color:#4d6068;cursor:pointer;transition:.25s}.g-tabs button.on{background:#fff;color:#12212b;box-shadow:0 2px 8px #0002}
+.g-f{display:block;margin-bottom:11px}.g-f span{display:block;margin-bottom:5px;font:800 10.5px system-ui;letter-spacing:1.4px;color:#3a5560}
+.g-f input{width:100%;box-sizing:border-box;padding:12px 14px;border:1.5px solid #d3dedc;border-radius:12px;background:#fff;font:500 15px system-ui;color:#12212b;outline:0;transition:border-color .2s,box-shadow .2s}
+.g-f input:focus{border-color:#12a37f;box-shadow:0 0 0 4px #12a37f26}
+.g-err{min-height:18px;margin:2px 0 8px;font:600 12.5px system-ui;color:#c0283c}
+.g-go{position:relative;overflow:hidden;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;border:0;border-radius:14px;background:linear-gradient(120deg,#0f9d78,#2b6de0,#8a3fd1);background-size:200% 100%;color:#fff;font:800 15px system-ui;cursor:pointer;animation:gbtn 5s ease infinite;transition:transform .2s,box-shadow .2s;box-shadow:0 10px 26px #2b6de055}
+.g-go:hover{transform:translateY(-2px);box-shadow:0 16px 34px #2b6de066}.g-go i{font-style:normal;transition:transform .25s}.g-go:hover i{transform:translateX(5px)}
+.g-go:after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,#ffffff55,transparent);transform:skewX(-20deg);animation:gshine 3.2s infinite}
+@keyframes gbtn{50%{background-position:100% 0}}@keyframes gshine{to{left:140%}}
+.g-fine{margin:12px 0 0;text-align:center;font:400 11.5px/1.4 system-ui;color:#5d7079}
+.g-right{order:-1;position:relative;overflow:hidden;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#06302f,#10306a,#5a1b78,#b0361f,#06302f);background-size:400% 400%;animation:gbg 18s ease infinite}
+.b-blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.6;animation:gfloat 15s ease-in-out infinite alternate}
+.b1{width:340px;height:340px;background:#12c28f;top:-80px;right:-60px}.b2{width:380px;height:380px;background:#ff4f8b;bottom:-120px;left:-80px;animation-delay:-5s}.b3{width:260px;height:260px;background:#ffb43c;top:42%;left:46%;animation-delay:-9s;opacity:.4}
+.b-grid{position:absolute;inset:0;background-image:linear-gradient(#ffffff12 1px,transparent 1px),linear-gradient(90deg,#ffffff12 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(circle at 50% 50%,#000 0,transparent 72%);animation:ggrid 20s linear infinite}
+@keyframes ggrid{to{background-position:44px 44px}}
+.b-center{position:relative;text-align:center;padding:20px;z-index:2}
+.b-rings{position:relative;width:170px;height:170px;margin:0 auto 18px;display:grid;place-items:center}
+.b-rings i{position:absolute;inset:0;border-radius:50%;border:2px solid #ffffff66;animation:gring 3.6s ease-out infinite}.b-rings i:nth-child(2){animation-delay:1.2s}.b-rings i:nth-child(3){animation-delay:2.4s}
+@keyframes gring{from{transform:scale(.55);opacity:.9}to{transform:scale(1.5);opacity:0}}
+.b-five{position:relative;display:flex;align-items:center;justify-content:center;width:112px;height:112px;border-radius:30px;background:linear-gradient(135deg,#d6f27a,#6fe0b3);color:#06302f;font:800 78px/1 Georgia,serif;box-shadow:0 20px 50px #0006,0 0 60px #6fe0b377;animation:gbob 5s ease-in-out infinite}.b-five span{margin-left:-4px;color:#0b6b4f}
+@keyframes gbob{50%{transform:translateY(-10px) rotate(-3deg)}}
+.b-word{font:800 clamp(34px,4.6vw,58px)/1 Georgia,'Times New Roman',serif;letter-spacing:5px;text-shadow:0 6px 30px #0008;background:linear-gradient(90deg,#fff 20%,#ffe9a6 45%,#fff 70%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:mxshine 6s ease-in-out infinite}
+.b-tag{margin-top:12px;font:600 clamp(15px,1.6vw,20px) system-ui;color:#eaf3f2;display:inline-flex;gap:8px;align-items:flex-end}
+.b-cycle{display:inline-block;position:relative;height:1.3em;min-width:7.6em;overflow:hidden;text-align:left;vertical-align:bottom}
+.b-cycle b{position:absolute;left:0;top:0;opacity:0;color:#ffe08a;transform:translateY(100%);animation:bcyc 12s infinite}
+.b-cycle b:nth-child(2){animation-delay:2s}.b-cycle b:nth-child(3){animation-delay:4s}.b-cycle b:nth-child(4){animation-delay:6s}.b-cycle b:nth-child(5){animation-delay:8s}.b-cycle b:nth-child(6){animation-delay:10s}
+@keyframes bcyc{0%{opacity:0;transform:translateY(100%)}3%,14%{opacity:1;transform:none}17%,100%{opacity:0;transform:translateY(-100%)}}
+.b-stats{display:flex;justify-content:center;gap:12px;margin-top:26px;flex-wrap:wrap}
+.b-stats div{min-width:96px;padding:11px 14px;border-radius:16px;background:#ffffff1c;border:1px solid #ffffff33;backdrop-filter:blur(8px)}.b-stats strong{display:block;font:800 24px Georgia,serif}.b-stats small{font:600 11px system-ui;color:#d6e6e4;letter-spacing:.5px}
+.b-chip{position:absolute;z-index:3;padding:8px 13px;border-radius:999px;background:#ffffff22;border:1px solid #ffffff44;backdrop-filter:blur(8px);font:700 12.5px system-ui;white-space:nowrap;animation:gchip 7s ease-in-out infinite}
+.c1{top:11%;left:9%}.c2{top:20%;right:8%;animation-delay:-1.5s}.c3{top:44%;left:5%;animation-delay:-3s}.c4{top:56%;right:6%;animation-delay:-4.5s}.c5{bottom:20%;left:12%;animation-delay:-2s}.c6{bottom:14%;right:14%;animation-delay:-5.5s;background:#ff9d3d55}
+@keyframes gchip{50%{transform:translateY(-14px) rotate(2deg)}}
+.b-band{position:absolute;left:0;right:0;bottom:0;padding:10px 0;overflow:hidden;white-space:nowrap;background:#00000040;border-top:1px solid #ffffff22;z-index:3}
+.b-bandtrack{display:inline-flex;animation:mxscroll 26s linear infinite}.b-bandtrack span{padding-right:0;font:800 11px system-ui;letter-spacing:3px;color:#ffe9a6}
+@media(max-width:820px){#gate{grid-template-columns:1fr;grid-template-rows:auto 1fr}.g-right{order:-1;min-height:190px;place-items:center}.b-rings{width:70px;height:70px;margin-bottom:6px}.b-five{width:56px;height:56px;border-radius:16px;font-size:38px}.b-stats,.b-chip,.b-band{display:none}.b-word{font-size:28px}.b-tag{margin-top:6px;font-size:14px}.g-left{align-items:flex-start;padding:16px}.g-card{padding:22px 18px}}
+@media(prefers-reduced-motion:reduce){#gate *,#gate{animation:none!important}}
+#me-chip{position:fixed;left:12px;bottom:12px;z-index:950;font:600 12.5px system-ui}
+#me-chip>button.me-b{display:flex;align-items:center;gap:7px;padding:8px 13px;border-radius:999px;border:1px solid #26404a;background:#0a1418ee;color:#fff;cursor:pointer;backdrop-filter:blur(8px)}
+#me-chip .me-m{display:none;margin-bottom:8px;border-radius:14px;overflow:hidden;background:#0a1418;border:1px solid #26404a}#me-chip.me-chip-open .me-m{display:block}
+#me-chip .me-m button{display:block;width:100%;text-align:left;padding:10px 16px;background:none;border:0;color:#fff;font:600 12.5px system-ui;cursor:pointer}#me-chip .me-m button:hover{background:#ffffff1a}
+#city-teaser{margin:14px 0;padding:14px 16px;border-radius:18px;background:linear-gradient(135deg,#fff3e3,#ffe7d1);border:1px solid #f1c79a;color:#3a1a08}
+#city-teaser[hidden]{display:none}.ct-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}.ct-pin{font-size:22px;animation:mxbob 3s ease-in-out infinite}
+.ct-ttl{flex:1;display:flex;flex-direction:column}.ct-ttl small{font:800 10px system-ui;letter-spacing:1.4px;color:#b3541a}.ct-ttl b{font:800 17px Georgia,serif}
+.ct-open{border:0;border-radius:999px;padding:8px 14px;background:#e0701a;color:#fff;font:700 12px system-ui;cursor:pointer;transition:transform .2s}.ct-open:hover{transform:translateX(3px)}
+.ct-list{display:grid;gap:6px}.ct-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;border:1px solid #f1c79a;border-radius:12px;background:#ffffffb8;cursor:pointer;font:500 13px/1.35 system-ui;color:#3a1a08;transition:transform .2s,background .2s}.ct-row:hover{transform:translateX(4px);background:#fff}
+.ct-n{display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:#e0701a;color:#fff;font:800 11px system-ui}.ct-t{flex:1}.ct-row em{flex:none;font:600 11px system-ui;color:#a55a28;font-style:normal;max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ct-note{margin:0;font:500 13px system-ui;color:#6a3a1c}
+</style><script id="gate-js">
+(function(){
+  var KEY='the5ive-user',html=document.documentElement,$=function(i){return document.getElementById(i)},mode='up',editing=false;
+  function getU(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+  function putU(u){try{localStorage.setItem(KEY,JSON.stringify(u))}catch(e){}}
+  function err(t){$('g-err').textContent=t||''}
+  function setMode(m){mode=m;var up=m==='up';$('gt-up').className=up?'on':'';$('gt-in').className=up?'':'on';
+    $('gf-name').style.display=up?'':'none';$('gf-city').style.display=up?'':'none';
+    $('g-title').textContent=editing?'Update your details':(up?'Create your account':'Welcome back');
+    $('g-sub').textContent=up?'Your daily briefing, plus the top 5 stories from your own city.':'Enter the email you signed up with on this device.';
+    $('g-gotxt').textContent=editing?'Save changes':(up?'Create my account':'Log in');err('')}
+  function openGate(pre,edit){editing=!!edit;setMode('up');$('g-name').value=(pre&&pre.name)||'';$('g-city').value=(pre&&pre.city)||'';$('g-email').value=(pre&&pre.email)||'';setMode('up');html.classList.add('gate-on');$('gate').classList.remove('out');setTimeout(function(){$(edit?'g-city':'g-name').focus()},300)}
+  function closeGate(){var g=$('gate');g.classList.add('out');setTimeout(function(){html.classList.remove('gate-on');g.classList.remove('out');window.scrollTo(0,0)},620)}
+  function first(n){return String(n||'').trim().split(/\s+/)[0]}
+  function apply(u){if(window.THE5IVE){THE5IVE.ready.then(function(){THE5IVE.setName(first(u.name));THE5IVE.setCity(u.city)})}chip(u)}
+  function chip(u){var c=$('me-chip');if(!c){c=document.createElement('div');c.id='me-chip';document.body.appendChild(c)}c.textContent='';c.classList.remove('me-chip-open');
+    var m=document.createElement('div');m.className='me-m';
+    [['Change city',function(){c.classList.remove('me-chip-open');openGate(getU(),true)}],['Sign out',function(){try{localStorage.removeItem(KEY)}catch(e){}c.remove();if(window.THE5IVE)THE5IVE.clearCity();openGate(null,false)}]].forEach(function(x){var b=document.createElement('button');b.type='button';b.textContent=x[0];b.onclick=x[1];m.appendChild(b)});
+    var b=document.createElement('button');b.type='button';b.className='me-b';b.textContent='\u{1F464} '+first(u.name)+' \u00B7 \u{1F4CD} '+u.city;b.onclick=function(){c.classList.toggle('me-chip-open')};c.appendChild(m);c.appendChild(b)}
+  $('gt-up').onclick=function(){editing=false;setMode('up')};$('gt-in').onclick=function(){editing=false;setMode('in')};
+  $('g-form').addEventListener('submit',function(e){e.preventDefault();err('');
+    var email=$('g-email').value.trim().toLowerCase(),okMail=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+    if(mode==='in'){var u=getU();if(!okMail)return err('Please enter a valid email address.');
+      if(u&&String(u.email).toLowerCase()===email){apply(u);closeGate();return}
+      return err('No account with that email on this device. Tap \u201CSign up\u201D to create one.')}
+    var name=$('g-name').value.trim(),city=$('g-city').value.trim();
+    if(name.length<2)return err('Please enter your name.');
+    if(city.length<2)return err('Please enter your city, for example Kolkata or Bengaluru.');
+    if(!okMail)return err('Please enter a valid email address.');
+    var hit=window.THE5IVE&&THE5IVE.resolve(city);if(hit)city=hit.n;
+    var u2={name:name,city:city,email:email,created:(getU()&&getU().created)||new Date().toISOString()};putU(u2);apply(u2);closeGate()});
+  if(window.THE5IVE){THE5IVE.ready.then(function(list){var dl=$('g-cities');list.forEach(function(c){var o=document.createElement('option');o.value=c.n;o.label=c.s;dl.appendChild(o)})})}
+  var u0=getU();if(u0){apply(u0);html.classList.remove('gate-on')}else{setMode('up')}
 })();
 </script>
 </body></html>
