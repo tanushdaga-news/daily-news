@@ -1,15 +1,14 @@
 {
-  "updatedAt": "31 Dec 2026, 11:26 PM IST",
-  "marketDate": "2026-12-31",
+  "updatedAt": "01 Jan 2027, 11:46 PM IST",
+  "marketDate": "2027-01-01",
   "source": "Yahoo Finance daily candles; may be delayed and is not an exchange-authorised live feed",
   "items": [
     {
-      "n": "82,115.24",
-      "l": "Sensex · close 31 Dec 2026",
-      "d": "+0.70%",
-      "dir": "up",
+      "n": "82,228.83",
+      "l": "Sensex · close 01 Jan 2027",
+      "d": "-0.02%",
+      "dir": "down",
       "sp": [
-        83367.37,
         83796.94,
         84478.13,
         84406.94,
@@ -28,17 +27,17 @@
         82519.08,
         82181.98,
         81546.42,
-        82115.24
+        82249.19,
+        82228.83
       ],
       "u": "https://www.google.com/search?q=Sensex%20latest%20close"
     },
     {
-      "n": "25,309.90",
-      "l": "Nifty 50 · close 31 Dec 2026",
-      "d": "+0.92%",
-      "dir": "up",
+      "n": "25,275.50",
+      "l": "Nifty 50 · close 01 Jan 2027",
+      "d": "-0.14%",
+      "dir": "down",
       "sp": [
-        25648.5,
         25698.9,
         25921.2,
         25935.35,
@@ -57,17 +56,17 @@
         25390.65,
         25274.85,
         25078.65,
-        25309.9
+        25309.9,
+        25275.5
       ],
       "u": "https://www.google.com/search?q=Nifty%2050%20latest%20close"
     },
     {
-      "n": "62,959.55",
-      "l": "Bank Nifty · close 31 Dec 2026",
-      "d": "+0.49%",
-      "dir": "up",
+      "n": "62,838.00",
+      "l": "Bank Nifty · close 01 Jan 2027",
+      "d": "-0.19%",
+      "dir": "down",
       "sp": [
-        63275.7,
         64118.75,
         64265.6,
         64155.65,
@@ -86,17 +85,17 @@
         63391.75,
         62849.75,
         62653.45,
-        62959.55
+        62959.55,
+        62838.0
       ],
       "u": "https://www.google.com/search?q=Bank%20Nifty%20latest%20close"
     },
     {
-      "n": "32,097.05",
-      "l": "Nifty IT · close 31 Dec 2026",
-      "d": "+1.09%",
-      "dir": "up",
+      "n": "31,888.05",
+      "l": "Nifty IT · close 01 Jan 2027",
+      "d": "-0.65%",
+      "dir": "down",
       "sp": [
-        32296.95,
         32923.9,
         34444.0,
         34655.9,
@@ -115,17 +114,17 @@
         31871.55,
         31752.1,
         31749.55,
-        32097.05
+        32097.05,
+        31888.05
       ],
       "u": "https://www.google.com/search?q=Nifty%20IT%20latest%20close"
     },
     {
-      "n": "13.39",
-      "l": "India VIX · close 31 Dec 2026",
-      "d": "-0.02%",
+      "n": "13.36",
+      "l": "India VIX · close 01 Jan 2027",
+      "d": "-0.04%",
       "dir": "down",
       "sp": [
-        15.31,
         15.06,
         14.96,
         14.43,
@@ -144,17 +143,17 @@
         12.95,
         13.1,
         13.39,
-        13.39
+        13.37,
+        13.36
       ],
       "u": "https://www.google.com/search?q=India%20VIX%20latest%20close"
     },
     {
-      "n": "1,231.00",
-      "l": "Reliance · close 31 Dec 2026",
-      "d": "+0.84%",
-      "dir": "up",
+      "n": "1,230.70",
+      "l": "Reliance · close 01 Jan 2027",
+      "d": "-0.02%",
+      "dir": "down",
       "sp": [
-        1335.7,
         1341.6,
         1339.0,
         1327.1,
@@ -173,17 +172,17 @@
         1230.4,
         1221.0,
         1220.7,
-        1231.0
+        1231.0,
+        1230.7
       ],
       "u": "https://www.google.com/search?q=Reliance%20share%20price%20latest%20close"
     },
     {
-      "n": "2,518.90",
-      "l": "TCS · close 31 Dec 2026",
-      "d": "+3.56%",
-      "dir": "up",
+      "n": "2,506.00",
+      "l": "TCS · close 01 Jan 2027",
+      "d": "-0.51%",
+      "dir": "down",
       "sp": [
-        2500.0,
         2546.0,
         2664.6,
         2667.1,
@@ -202,17 +201,17 @@
         2492.4,
         2470.7,
         2432.4,
-        2518.9
+        2518.9,
+        2506.0
       ],
       "u": "https://www.google.com/search?q=TCS%20share%20price%20latest%20close"
     },
     {
-      "n": "847.90",
-      "l": "HDFC Bank · close 31 Dec 2026",
-      "d": "+1.94%",
-      "dir": "up",
+      "n": "842.50",
+      "l": "HDFC Bank · close 01 Jan 2027",
+      "d": "-0.64%",
+      "dir": "down",
       "sp": [
-        862.0,
         862.1,
         869.0,
         870.9,
@@ -231,17 +230,17 @@
         857.55,
         850.75,
         831.8,
-        847.9
+        847.9,
+        842.5
       ],
       "u": "https://www.google.com/search?q=HDFC%20Bank%20share%20price%20latest%20close"
     },
     {
-      "n": "1,086.40",
-      "l": "Infosys · close 31 Dec 2026",
-      "d": "-0.15%",
+      "n": "1,074.00",
+      "l": "Infosys · close 01 Jan 2027",
+      "d": "-1.14%",
       "dir": "down",
       "sp": [
-        1151.8,
         1171.3,
         1221.9,
         1228.9,
@@ -260,17 +259,17 @@
         1093.3,
         1088.5,
         1088.0,
-        1086.4
+        1086.4,
+        1074.0
       ],
       "u": "https://www.google.com/search?q=Infosys%20share%20price%20latest%20close"
     },
     {
-      "n": "1,623.80",
-      "l": "ICICI Bank · close 31 Dec 2026",
-      "d": "+0.73%",
+      "n": "1,627.40",
+      "l": "ICICI Bank · close 01 Jan 2027",
+      "d": "+0.22%",
       "dir": "up",
       "sp": [
-        1643.0,
         1663.0,
         1652.2,
         1666.5,
@@ -289,17 +288,17 @@
         1646.0,
         1642.1,
         1612.0,
-        1623.8
+        1623.8,
+        1627.4
       ],
       "u": "https://www.google.com/search?q=ICICI%20Bank%20share%20price%20latest%20close"
     },
     {
-      "n": "1,083.00",
-      "l": "SBI · close 31 Dec 2026",
-      "d": "+1.05%",
-      "dir": "up",
+      "n": "1,070.00",
+      "l": "SBI · close 01 Jan 2027",
+      "d": "-1.20%",
+      "dir": "down",
       "sp": [
-        1116.0,
         1126.9,
         1129.8,
         1123.0,
@@ -318,17 +317,17 @@
         1101.8,
         1085.1,
         1071.7,
-        1083.0
+        1083.0,
+        1070.0
       ],
       "u": "https://www.google.com/search?q=SBI%20share%20price%20latest%20close"
     },
     {
-      "n": "1,962.00",
-      "l": "Airtel · close 31 Dec 2026",
-      "d": "+0.26%",
+      "n": "1,963.10",
+      "l": "Airtel · close 01 Jan 2027",
+      "d": "+0.06%",
       "dir": "up",
       "sp": [
-        2053.9,
         2049.0,
         2055.0,
         2033.8,
@@ -347,17 +346,17 @@
         1946.4,
         1954.0,
         1957.0,
-        1962.0
+        1962.0,
+        1963.1
       ],
       "u": "https://www.google.com/search?q=Bharti%20Airtel%20share%20price%20latest%20close"
     },
     {
-      "n": "296.30",
-      "l": "ITC · close 31 Dec 2026",
-      "d": "+1.09%",
+      "n": "297.25",
+      "l": "ITC · close 01 Jan 2027",
+      "d": "+0.32%",
       "dir": "up",
       "sp": [
-        299.0,
         302.15,
         304.5,
         301.8,
@@ -376,17 +375,17 @@
         297.2,
         298.05,
         293.1,
-        296.3
+        296.3,
+        297.25
       ],
       "u": "https://www.google.com/search?q=ITC%20share%20price%20latest%20close"
     },
     {
-      "n": "4,200.00",
-      "l": "L&T · close 31 Dec 2026",
-      "d": "+0.30%",
-      "dir": "up",
+      "n": "4,193.50",
+      "l": "L&T · close 01 Jan 2027",
+      "d": "-0.15%",
+      "dir": "down",
       "sp": [
-        4130.0,
         4110.7,
         4150.0,
         4160.0,
@@ -405,17 +404,17 @@
         4220.0,
         4187.0,
         4187.5,
-        4200.0
+        4200.0,
+        4193.5
       ],
       "u": "https://www.google.com/search?q=Larsen%20Toubro%20share%20price%20latest%20close"
     },
     {
-      "n": "2,248.50",
-      "l": "Adani Ent. · close 31 Dec 2026",
-      "d": "-0.35%",
+      "n": "2,237.00",
+      "l": "Adani Ent. · close 01 Jan 2027",
+      "d": "-0.51%",
       "dir": "down",
       "sp": [
-        2601.0,
         2612.9,
         2613.9,
         2566.8,
@@ -434,14 +433,15 @@
         2263.5,
         2256.0,
         2256.5,
-        2248.5
+        2248.5,
+        2237.0
       ],
       "u": "https://www.google.com/search?q=Adani%20Enterprises%20share%20price%20latest%20close"
     },
     {
-      "n": "3,593.70",
+      "n": "3,596.70",
       "l": "Gold (USD) · close 31 Dec 2026",
-      "d": "+1.70%",
+      "d": "+1.79%",
       "dir": "up",
       "sp": [
         3770.9,
@@ -463,14 +463,14 @@
         3603.1,
         3564.2,
         3533.6,
-        3593.7
+        3596.7
       ],
       "u": "https://www.google.com/search?q=Gold%20price%20latest%20close"
     },
     {
-      "n": "80.94",
+      "n": "80.87",
       "l": "Crude Oil (USD) · close 31 Dec 2026",
-      "d": "+6.00%",
+      "d": "+5.91%",
       "dir": "up",
       "sp": [
         84.36,
@@ -492,17 +492,16 @@
         79.89,
         78.93,
         76.36,
-        80.94
+        80.87
       ],
       "u": "https://www.google.com/search?q=Crude%20oil%20price%20latest%20close"
     },
     {
-      "n": "93.58",
-      "l": "USD/INR · close 31 Dec 2026",
-      "d": "+0.01%",
-      "dir": "up",
+      "n": "93.56",
+      "l": "USD/INR · close 01 Jan 2027",
+      "d": "-0.13%",
+      "dir": "down",
       "sp": [
-        92.99,
         92.25,
         92.97,
         92.73,
@@ -521,14 +520,15 @@
         92.84,
         93.5,
         93.57,
-        93.58
+        93.68,
+        93.56
       ],
       "u": "https://www.google.com/search?q=USD%20INR%20latest%20close"
     },
     {
-      "n": "7,223.72",
+      "n": "7,265.61",
       "l": "S&P 500 · close 31 Dec 2026",
-      "d": "-1.47%",
+      "d": "-0.90%",
       "dir": "down",
       "sp": [
         7405.98,
@@ -550,14 +550,14 @@
         7418.97,
         7393.4,
         7331.44,
-        7223.72
+        7265.61
       ],
       "u": "https://www.google.com/search?q=S%26P%20500%20latest%20close"
     },
     {
-      "n": "24,306.23",
+      "n": "24,493.17",
       "l": "Nasdaq · close 31 Dec 2026",
-      "d": "-1.71%",
+      "d": "-0.96%",
       "dir": "down",
       "sp": [
         24773.02,
@@ -579,7 +579,7 @@
         25090.63,
         24936.33,
         24729.82,
-        24306.23
+        24493.17
       ],
       "u": "https://www.google.com/search?q=Nasdaq%20composite%20latest%20close"
     },
@@ -613,12 +613,11 @@
       "u": "https://www.google.com/search?q=Nikkei%20225%20latest%20close"
     },
     {
-      "n": "48,958.08",
-      "l": "Bitcoin (USD) · close 31 Dec 2026",
-      "d": "-1.96%",
+      "n": "48,994.87",
+      "l": "Bitcoin (USD) · close 01 Jan 2027",
+      "d": "-0.67%",
       "dir": "down",
       "sp": [
-        47602.06,
         47585.77,
         45696.64,
         44234.39,
@@ -637,7 +636,8 @@
         48965.03,
         48033.08,
         49938.2,
-        48958.08
+        49323.19,
+        48994.87
       ],
       "u": "https://www.google.com/search?q=Bitcoin%20price%20latest%20close"
     }
